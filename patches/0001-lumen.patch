@@ -1,0 +1,2314 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index d4faf0a..c774391 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -25,6 +25,7 @@ set(PROSPEROWEB_THIRD_PARTY_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party")
+ add_library(prosperoweb_warnings INTERFACE)
+ target_compile_options(prosperoweb_warnings INTERFACE -Wall -Wextra -Werror)
+ 
++add_subdirectory(src/lumen)
+ add_subdirectory(src/core)
+ add_subdirectory(src/shell)
+ add_subdirectory(src/ps5/spawn)
+@@ -58,15 +59,12 @@ if(PROSPEROWEB_BUILD_TESTS)
+   if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/core/CMakeLists.txt")
+     add_subdirectory(tests/core)
+   endif()
+-  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/shell/CMakeLists.txt")
+-    add_subdirectory(tests/shell)
++  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/lumen/CMakeLists.txt")
++    add_subdirectory(tests/lumen)
+   endif()
+   if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/ps5/CMakeLists.txt")
+     add_subdirectory(tests/ps5)
+   endif()
+-  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/chrome-ui/CMakeLists.txt")
+-    add_subdirectory(tests/chrome-ui)
+-  endif()
+   if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/media/CMakeLists.txt")
+     add_subdirectory(tests/media)
+   endif()
+diff --git a/scripts/ps5/fonts/fonts.lock b/scripts/ps5/fonts/fonts.lock
+index 18c0d27..d955836 100644
+--- a/scripts/ps5/fonts/fonts.lock
++++ b/scripts/ps5/fonts/fonts.lock
+@@ -27,6 +27,8 @@ font NotoSerif-Regular.ttf 19e72cd8d595fae5bd74a5206f5d938512e1183d4fed7abb1ec1b
+ font NotoSerif-Bold.ttf 96656aa5cec8f1d6fd0e804c1fad397e1a1cfa082e6642124e0bda68cd8363ce https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.10.01/fonts/NotoSerif/hinted/ttf/NotoSerif-Bold.ttf
+ font NotoSerif-Italic.ttf 749e80e313ef711f9373c6cce17c72297ef05490b3dcda7967d1d5d90bf1183f https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.10.01/fonts/NotoSerif/hinted/ttf/NotoSerif-Italic.ttf
+ font NotoSerif-BoldItalic.ttf c710c5b9cf354ae46e7a10472a08019b28220fafeb5887a482a76856f8f6fc0b https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.10.01/fonts/NotoSerif/hinted/ttf/NotoSerif-BoldItalic.ttf
++font NotoSansArabic-Regular.ttf bdff3e5659d67e67def05b33f749683b9376ae819d65d3dd62ac4640b3aaef48 https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.10.01/fonts/NotoSansArabic/hinted/ttf/NotoSansArabic-Regular.ttf
++font NotoSansArabic-Bold.ttf 4e5462d2e8be880317b9f49b5b2da109ddb6a3563d91cc604b67f3535832a555 https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.10.01/fonts/NotoSansArabic/hinted/ttf/NotoSansArabic-Bold.ttf
+ font NotoSansMono-Regular.ttf 65b5e2b2c4a1fba9ae8be1f026cb35b03dcb8886d9b2a4147054fde12f7e767d https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.10.01/fonts/NotoSansMono/hinted/ttf/NotoSansMono-Regular.ttf
+ font NotoSansMono-Bold.ttf a21ea0ba6ea49fda7b34ca39a504b487f1130885d36e1a4f9f4255b3ba6994bc https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.10.01/fonts/NotoSansMono/hinted/ttf/NotoSansMono-Bold.ttf
+ license notofonts.github.io-LICENSE f2095b08bed08b23a6fe26112fcd679a2bee3f002eef077eb05d215ed1051bd8 https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.10.01/fonts/LICENSE
+diff --git a/scripts/ps5/fonts/stage-fonts.sh b/scripts/ps5/fonts/stage-fonts.sh
+index 0044b29..b4c3b3d 100755
+--- a/scripts/ps5/fonts/stage-fonts.sh
++++ b/scripts/ps5/fonts/stage-fonts.sh
+@@ -108,9 +108,9 @@ done < "${LOCK}"
+ # aliases bind "same" (as strong as the requested name) and the catch-all
+ # binds "strong". Each <alias> tests a single family: aliases listing several
+ # families did not take effect for all of them.
+-SANS=("Noto Sans" "Liberation Sans" "DejaVu Sans" "Noto Sans CJK SC" "Noto Color Emoji")
+-SERIF=("Noto Serif" "Liberation Serif" "DejaVu Serif" "Noto Sans CJK SC" "Noto Color Emoji")
+-MONO=("Liberation Mono" "Noto Sans Mono" "DejaVu Sans Mono" "Noto Sans Mono CJK SC" "Noto Color Emoji")
++SANS=("Noto Sans" "Noto Sans Arabic" "Liberation Sans" "DejaVu Sans" "Noto Sans CJK SC" "Noto Color Emoji")
++SERIF=("Noto Serif" "Noto Sans Arabic" "Liberation Serif" "DejaVu Serif" "Noto Sans CJK SC" "Noto Color Emoji")
++MONO=("Liberation Mono" "Noto Sans Mono" "DejaVu Sans Mono" "Noto Sans Arabic" "Noto Sans Mono CJK SC" "Noto Color Emoji")
+ EMOJI=("Noto Color Emoji")
+ 
+ # alias <family> <preferred>...: one alias block for one requested family.
+diff --git a/scripts/ps5/package.sh b/scripts/ps5/package.sh
+index 8790ce5..89984f5 100755
+--- a/scripts/ps5/package.sh
++++ b/scripts/ps5/package.sh
+@@ -34,7 +34,7 @@ WORK="${ROOT}/build-dist"
+ DL="${WORK}/dl"
+ DIST="${ROOT}/dist"
+ OUT="${DIST}/prosperoweb"
+-TILE="${DIST}/homebrew/prosperoweb"
++TILE="${DIST}/homebrew/Lumen"
+ INSTALL_DIR="/data/prosperoweb"
+ 
+ CACERT_URL="https://curl.se/ca/cacert.pem"
+@@ -75,7 +75,8 @@ mkdir -p "${OUT}/chrome" "${OUT}/fonts" "${OUT}/addons" "${OUT}/LICENSES" "${TIL
+ # for crash backtraces.
+ "${SDK}/bin/llvm-strip" --strip-debug -o "${OUT}/prosperoweb.elf" "${ELF}"
+ 
+-cp -- "${ROOT}"/src/chrome-ui/*.html "${ROOT}"/src/chrome-ui/*.css "${ROOT}"/src/chrome-ui/*.js "${OUT}/chrome/"
++cp -- "${ROOT}"/src/chrome-ui/*.html "${ROOT}"/src/chrome-ui/*.css "${ROOT}"/src/chrome-ui/*.js \
++    "${ROOT}"/src/chrome-ui/config.default.json "${ROOT}"/src/chrome-ui/filters-mini.txt "${OUT}/chrome/"
+ cp -- "${DL}/cacert.pem" "${OUT}/cacert.pem"
+ # Fonts, their licenses and fonts.conf (pointing at ${INSTALL_DIR}/fonts).
+ "${ROOT}/scripts/ps5/fonts/stage-fonts.sh" "${OUT}/fonts" "${OUT}/LICENSES" "${INSTALL_DIR}"
+@@ -139,14 +140,14 @@ EOF
+ # in place instead of carrying a second 100+ MB copy.
+ cat > "${TILE}/homebrew.js" <<EOF
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-// websrv launcher entry for ProsperoWeb (installed in ${INSTALL_DIR}).
++// websrv launcher entry for Lumen (runtime files in ${INSTALL_DIR}).
+ async function main() {
+     return {
+-        mainText: "ProsperoWeb",
++        mainText: "Lumen",
+         secondaryText: "WebKit web browser",
+         onclick: async () => {
+             return {
+-                path: "${INSTALL_DIR}/prosperoweb.elf",
++                path: "/data/homebrew/Lumen/eboot.elf",
+                 cwd: "${INSTALL_DIR}",
+                 args: []
+             };
+diff --git a/src/core/gamepad_mapper.cpp b/src/core/gamepad_mapper.cpp
+index 55c3743..dbe9f3c 100644
+--- a/src/core/gamepad_mapper.cpp
++++ b/src/core/gamepad_mapper.cpp
+@@ -22,14 +22,14 @@ Action GamepadMapper::map_page(Button button) {
+   switch (button) {
+     case Button::Cross: return Action::Click;
+     case Button::Circle: return Action::Back;
+-    case Button::Triangle: return Action::FocusAddressBar;
++    case Button::Triangle: return Action::OpenMenu;
+     case Button::Square: return Action::OpenOsk;
+     case Button::L1: return Action::PrevTab;
+     case Button::R1: return Action::NextTab;
+-    case Button::L2: return Action::PageUp;
+-    case Button::R2: return Action::PageDown;
+-    case Button::L3: return Action::ToggleChrome;
+-    case Button::R3: return Action::ToggleFullscreen;
++    case Button::L2: return Action::ZoomOut;
++    case Button::R2: return Action::ZoomIn;
++    case Button::L3: return Action::None;
++    case Button::R3: return Action::ZoomReset;
+     case Button::Up: return Action::ScrollUp;
+     case Button::Down: return Action::ScrollDown;
+     case Button::Left: return Action::ScrollLeft;
+@@ -46,11 +46,11 @@ Action GamepadMapper::map_chrome(Button button) {
+   switch (button) {
+     case Button::Cross: return Action::Activate;
+     case Button::Circle: return Action::ToggleChrome;
+-    case Button::Triangle: return Action::FocusAddressBar;
++    case Button::Triangle: return Action::OpenMenu;
+     case Button::Square: return Action::CloseTab;
+     case Button::L1: return Action::PrevTab;
+     case Button::R1: return Action::NextTab;
+-    case Button::R3: return Action::ToggleFullscreen;
++    case Button::R3: return Action::None;
+     case Button::Up: return Action::NavigateUp;
+     case Button::Down: return Action::NavigateDown;
+     case Button::Left: return Action::NavigateLeft;
+diff --git a/src/core/include/prosperoweb/core/gamepad.h b/src/core/include/prosperoweb/core/gamepad.h
+index 49d91fc..a7b90e0 100644
+--- a/src/core/include/prosperoweb/core/gamepad.h
++++ b/src/core/include/prosperoweb/core/gamepad.h
+@@ -53,6 +53,7 @@ enum class Action : std::uint8_t {
+   PageDown,
+   ZoomIn,
+   ZoomOut,
++  ZoomReset,
+   // Browser chrome
+   ToggleChrome,
+   FocusAddressBar,
+diff --git a/src/frontend/host-gtk/CMakeLists.txt b/src/frontend/host-gtk/CMakeLists.txt
+index 685b16a..46163a8 100644
+--- a/src/frontend/host-gtk/CMakeLists.txt
++++ b/src/frontend/host-gtk/CMakeLists.txt
+@@ -22,6 +22,7 @@ endif()
+ target_link_libraries(prosperoweb-host PRIVATE
+   prosperoweb::shell
+   prosperoweb::chrome_ui
++  lumen::downloads
+   PkgConfig::PROSPEROWEB_GTK
+   prosperoweb_warnings)
+ 
+diff --git a/src/frontend/host-gtk/gtk_engine_view.cpp b/src/frontend/host-gtk/gtk_engine_view.cpp
+index 95c2573..ad30550 100644
+--- a/src/frontend/host-gtk/gtk_engine_view.cpp
++++ b/src/frontend/host-gtk/gtk_engine_view.cpp
+@@ -3,6 +3,7 @@
+ 
+ #include <nlohmann/json.hpp>
+ 
++#include "lumen/policy.h"
+ #include "prosperoweb/core/page_scripts.h"
+ 
+ namespace prosperoweb::host {
+@@ -24,11 +25,15 @@ void add_user_script(WebKitUserContentManager* manager, const char* source) {
+ }  // namespace
+ 
+ GtkEngineView::GtkEngineView(shell::EngineViewClient& client, WebKitNetworkSession* session,
+-                             GtkStack* stack)
+-    : client_(client), stack_(stack) {
++                             GtkStack* stack, const Page& page)
++    : client_(client), page_(page), stack_(stack) {
+   content_manager_ = webkit_user_content_manager_new();
+   add_user_script(content_manager_, core::kEmeDetectorScript);
+   add_user_script(content_manager_, core::kFocusReporterScript);
++  for (const auto& script : page_.scripts) {
++    add_user_script(content_manager_, script.c_str());
++  }
++  set_filter(page_.filter);
+   webkit_user_content_manager_register_script_message_handler(content_manager_, "prosperoweb",
+                                                               nullptr);
+   g_signal_connect(content_manager_, "script-message-received::prosperoweb",
+@@ -54,6 +59,7 @@ GtkEngineView::GtkEngineView(shell::EngineViewClient& client, WebKitNetworkSessi
+   g_signal_connect(view_, "notify::title", G_CALLBACK(on_notify_title), this);
+   g_signal_connect(view_, "enter-fullscreen", G_CALLBACK(on_enter_fullscreen), this);
+   g_signal_connect(view_, "leave-fullscreen", G_CALLBACK(on_leave_fullscreen), this);
++  g_signal_connect(view_, "decide-policy", G_CALLBACK(on_decide_policy), this);
+   g_signal_connect(view_, "create", G_CALLBACK(on_create), this);
+   g_signal_connect(webkit_web_view_get_back_forward_list(view_), "changed",
+                    G_CALLBACK(on_back_forward_changed), this);
+@@ -230,11 +236,51 @@ gboolean GtkEngineView::on_leave_fullscreen(WebKitWebView* /*view*/, gpointer se
+   return FALSE;
+ }
+ 
++void GtkEngineView::set_filter(WebKitUserContentFilter* filter) {
++  webkit_user_content_manager_remove_all_filters(content_manager_);
++  if (filter) {
++    webkit_user_content_manager_add_filter(content_manager_, filter);
++  }
++}
++
++// The same decision the PS5 frontend makes in nav_decide_response().
++gboolean GtkEngineView::on_decide_policy(WebKitWebView* view, WebKitPolicyDecision* decision,
++                                         WebKitPolicyDecisionType type, gpointer self) {
++  if (type != WEBKIT_POLICY_DECISION_TYPE_RESPONSE) {
++    return FALSE;
++  }
++  auto* me = static_cast<GtkEngineView*>(self);
++  auto* d = WEBKIT_RESPONSE_POLICY_DECISION(decision);
++  WebKitURIResponse* response = webkit_response_policy_decision_get_response(d);
++  const auto text = [](const char* s) { return std::string(s ? s : ""); };
++  lumen::ResponseInfo info;
++  info.url = text(webkit_uri_response_get_uri(response));
++  info.mime = text(webkit_uri_response_get_mime_type(response));
++  info.status = static_cast<int>(webkit_uri_response_get_status_code(response));
++  info.can_show = webkit_response_policy_decision_is_mime_type_supported(d);
++  info.main_frame = webkit_response_policy_decision_is_main_frame_main_resource(d);
++  SoupMessageHeaders* headers = webkit_uri_response_get_http_headers(response);
++  char* disposition = nullptr;
++  if (headers && soup_message_headers_get_content_disposition(headers, &disposition, nullptr)) {
++    info.attachment = text(disposition) == "attachment";
++    g_free(disposition);
++  }
++  if (!lumen::should_download(me->page_.config, info)) {
++    return FALSE;
++  }
++  webkit_policy_decision_ignore(decision);
++  me->client_.download_requested({info.url, text(webkit_uri_response_get_suggested_filename(response)),
++                                  text(webkit_web_view_get_uri(view)), {}, {}});
++  return TRUE;
++}
++
+ GtkWidget* GtkEngineView::on_create(WebKitWebView* /*view*/, WebKitNavigationAction* action,
+                                     gpointer self) {
+   WebKitURIRequest* request = webkit_navigation_action_get_request(action);
+   const char* uri = request ? webkit_uri_request_get_uri(request) : nullptr;
+-  static_cast<GtkEngineView*>(self)->client_.new_window_requested(uri ? uri : "");
++  static_cast<GtkEngineView*>(self)->client_.new_window_requested(
++      uri ? uri : "", webkit_navigation_action_get_navigation_type(action) ==
++                          WEBKIT_NAVIGATION_TYPE_LINK_CLICKED);
+   return nullptr;  // the shell opens the URL in a tab of its own
+ }
+ 
+diff --git a/src/frontend/host-gtk/gtk_engine_view.h b/src/frontend/host-gtk/gtk_engine_view.h
+index 1015e4f..02e2ea5 100644
+--- a/src/frontend/host-gtk/gtk_engine_view.h
++++ b/src/frontend/host-gtk/gtk_engine_view.h
+@@ -3,10 +3,12 @@
+ 
+ #include <memory>
+ #include <string>
++#include <vector>
+ 
+ #include <gtk/gtk.h>
+ #include <webkit/webkit.h>
+ 
++#include "lumen/config.h"
+ #include "prosperoweb/shell/engine_view.h"
+ 
+ namespace prosperoweb::host {
+@@ -22,7 +24,14 @@ namespace prosperoweb::host {
+ // GTK, so this fallback only serves gamepad-driven testing.
+ class GtkEngineView final : public shell::EngineView {
+  public:
+-  GtkEngineView(shell::EngineViewClient& client, WebKitNetworkSession* session, GtkStack* stack);
++  // What the preview shares with every view.
++  struct Page {
++    lumen::Config config;
++    std::vector<std::string> scripts;            // injected at document start
++    WebKitUserContentFilter* filter = nullptr;   // compiled ad rules
++  };
++  GtkEngineView(shell::EngineViewClient& client, WebKitNetworkSession* session, GtkStack* stack,
++                const Page& page);
+   ~GtkEngineView() override;
+ 
+   GtkEngineView(const GtkEngineView&) = delete;
+@@ -44,6 +53,8 @@ class GtkEngineView final : public shell::EngineView {
+   void request_exit_fullscreen() override;
+   void run_javascript(const std::string& js) override;
+   void set_user_agent(const std::string& user_agent) override;
++  void set_zoom(float factor) override { webkit_web_view_set_zoom_level(view_, factor); }
++  void set_filter(WebKitUserContentFilter* filter);
+ 
+   WebKitWebView* web_view() const { return view_; }
+   void grab_focus();
+@@ -58,12 +69,15 @@ class GtkEngineView final : public shell::EngineView {
+                                       gpointer removed, gpointer self);
+   static gboolean on_enter_fullscreen(WebKitWebView* view, gpointer self);
+   static gboolean on_leave_fullscreen(WebKitWebView* view, gpointer self);
++  static gboolean on_decide_policy(WebKitWebView* view, WebKitPolicyDecision* decision,
++                                   WebKitPolicyDecisionType type, gpointer self);
+   static GtkWidget* on_create(WebKitWebView* view, WebKitNavigationAction* action, gpointer self);
+   static void on_script_message(WebKitUserContentManager* manager, JSCValue* value, gpointer self);
+ 
+   void report_nav_state();
+ 
+   shell::EngineViewClient& client_;
++  const Page& page_;
+   GtkStack* stack_;
+   WebKitUserContentManager* content_manager_ = nullptr;
+   WebKitWebView* view_ = nullptr;
+diff --git a/src/frontend/host-gtk/host_app.cpp b/src/frontend/host-gtk/host_app.cpp
+index 4f4377d..4800ca8 100644
+--- a/src/frontend/host-gtk/host_app.cpp
++++ b/src/frontend/host-gtk/host_app.cpp
+@@ -4,10 +4,13 @@
+ #include <algorithm>
+ #include <cstdio>
+ #include <cstdlib>
++#include <fstream>
++#include <iterator>
+ #include <map>
+ 
+ #include "gamepad.h"
+ #include "gtk_engine_view.h"
++#include "prosperoweb/core/adblock.h"
+ #include "prosperoweb/core/file_storage.h"
+ #include "prosperoweb/core/in_memory_storage.h"
+ 
+@@ -109,7 +112,7 @@ HostApp::~HostApp() {
+ }
+ 
+ std::unique_ptr<shell::EngineView> HostApp::create(shell::EngineViewClient& client) {
+-  return std::make_unique<GtkEngineView>(client, session_, stack_);
++  return std::make_unique<GtkEngineView>(client, session_, stack_, page_);
+ }
+ 
+ // ---------------------------------------------------------------------------
+@@ -117,7 +120,7 @@ std::unique_ptr<shell::EngineView> HostApp::create(shell::EngineViewClient& clie
+ 
+ void HostApp::build_window() {
+   window_ = GTK_WINDOW(gtk_window_new());
+-  gtk_window_set_title(window_, "ProsperoWeb (host)");
++  gtk_window_set_title(window_, "Lumen (preview)");
+   gtk_window_set_default_size(window_, options_.width, options_.height);
+   gtk_window_set_decorated(window_, FALSE);
+   gtk_window_set_resizable(window_, FALSE);
+@@ -178,21 +181,79 @@ void HostApp::build_chrome_view(const std::string& chrome_dir) {
+   webkit_web_view_load_uri(chrome_view_, full.c_str());
+ }
+ 
++void HostApp::load_config(const std::string& chrome_dir) {
++  const auto read_text = [](const std::string& path) {
++    std::ifstream in(path, std::ios::binary);
++    return std::string(std::istreambuf_iterator<char>(in), {});
++  };
++  const std::string path =
++      options_.config.empty() ? chrome_dir + "/config.default.json" : options_.config;
++  const auto doc = nlohmann::json::parse(read_text(path), nullptr, /*allow_exceptions=*/false);
++  if (doc.is_discarded()) {
++    std::fprintf(stderr, "lumen-preview: %s is missing or not valid JSON, using defaults\n",
++                 path.c_str());
++  }
++  page_.config = lumen::Config::from_json(doc);
++  if (!options_.downloads_dir.empty()) {
++    page_.config.downloads_dir = options_.downloads_dir;
++  }
++  const std::string settings = page_.config.page_script_config();
++  page_.scripts = {settings + read_text(chrome_dir + "/declutter.js"),
++                   settings + read_text(chrome_dir + "/youtube.js")};
++
++  // The same rules as on the console, compiled by the same WebKit compiler.
++  const std::string rules = lumen::join_rule_arrays(
++      core::adblock::convert({read_text(chrome_dir + "/filters-mini.txt"),
++                              page_.config.custom_filters()}).json,
++      page_.config.allow_rules());
++  WebKitUserContentFilterStore* store =
++      webkit_user_content_filter_store_new((options_.profile_dir + "/filters").c_str());
++  GBytes* bytes = g_bytes_new(rules.data(), rules.size());
++  struct Wait {
++    GMainLoop* loop;
++    WebKitUserContentFilter* filter;
++  } wait{g_main_loop_new(nullptr, FALSE), nullptr};
++  webkit_user_content_filter_store_save(
++      store, "lumen", bytes, nullptr,
++      [](GObject* source, GAsyncResult* result, gpointer data) {
++        auto* w = static_cast<Wait*>(data);
++        GError* error = nullptr;
++        w->filter = webkit_user_content_filter_store_save_finish(
++            WEBKIT_USER_CONTENT_FILTER_STORE(source), result, &error);
++        std::fprintf(stderr, "lumen-preview: ad rules %s\n",
++                     w->filter ? "compiled" : (error ? error->message : "failed"));
++        g_clear_error(&error);
++        g_main_loop_quit(w->loop);
++      },
++      &wait);
++  g_main_loop_run(wait.loop);
++  g_main_loop_unref(wait.loop);
++  page_.filter = wait.filter;
++  g_bytes_unref(bytes);
++  g_object_unref(store);
++}
++
+ int HostApp::run() {
+   const std::string chrome_dir = find_chrome_dir(options_.chrome_dir);
+   if (chrome_dir.empty()) {
+     std::fprintf(stderr, "prosperoweb-host: chrome.html not found (use --chrome-dir)\n");
+     return 1;
+   }
++  load_config(chrome_dir);
+   loop_ = g_main_loop_new(nullptr, FALSE);
+   build_window();
+ 
+   shell::ShellController::Config config;
+   config.width = options_.width;
+   config.height = options_.height;
+-  config.home_url = options_.demo.empty() ? "https://duckduckgo.com/" : "about:blank";
++  gchar* home = g_filename_to_uri((chrome_dir + "/home.html").c_str(), nullptr, nullptr);
++  config.home_url = options_.demo.empty() && home ? home : "about:blank";
++  g_free(home);
++  config.lumen = page_.config;
++  downloads_ = std::make_unique<lumen::CurlDownloads>(page_.config.downloads_dir);
++  config.downloads = downloads_.get();
+   config.user_agent = options_.user_agent;
+-  config.language = options_.language;
++  config.language = options_.language.empty() ? page_.config.language : options_.language;
+   if (file_exists(chrome_dir + "/diag.html")) {
+     gchar* diag = g_filename_to_uri((chrome_dir + "/diag.html").c_str(), nullptr, nullptr);
+     if (diag) {
+diff --git a/src/frontend/host-gtk/host_app.h b/src/frontend/host-gtk/host_app.h
+index 5c76437..2be8a77 100644
+--- a/src/frontend/host-gtk/host_app.h
++++ b/src/frontend/host-gtk/host_app.h
+@@ -17,9 +17,11 @@
+ #include "prosperoweb/shell/engine_view.h"
+ #include "prosperoweb/shell/shell_controller.h"
+ 
++#include "gtk_engine_view.h"
++#include "lumen/downloads.h"
++
+ namespace prosperoweb::host {
+ 
+-class GtkEngineView;
+ class Gamepad;
+ 
+ struct Options {
+@@ -30,9 +32,11 @@ struct Options {
+   std::string screenshot;    // PNG path; empty: no screenshot
+   int after_ms = 3000;
+   std::string demo;          // empty: off; otherwise chrome.html?demo=<demo>
+-  std::string language = "en";
++  std::string language;      // empty: from config.json
+   std::string user_agent;
+   std::string chrome_dir;    // empty: autodetect
++  std::string config;        // config.json; empty: config.default.json beside chrome.html
++  std::string downloads_dir; // overrides downloads.directory (/data is the console's)
+   // Debug/automation: gamepad buttons pressed one by one after start.
+   std::vector<std::string> input;
+   int input_delay_ms = 1500;
+@@ -92,6 +96,9 @@ class HostApp final : public shell::ChromeUi, public shell::EngineFactory {
+   WebKitWebView* chrome_view_ = nullptr;
+   WebKitNetworkSession* session_ = nullptr;
+ 
++  void load_config(const std::string& chrome_dir);
++  GtkEngineView::Page page_;
++  std::unique_ptr<lumen::CurlDownloads> downloads_;
+   std::unique_ptr<core::Storage> storage_;
+   std::unique_ptr<shell::ShellController> shell_;
+   std::unique_ptr<Gamepad> gamepad_;
+diff --git a/src/frontend/host-gtk/main.cpp b/src/frontend/host-gtk/main.cpp
+index 3819413..60c9dde 100644
+--- a/src/frontend/host-gtk/main.cpp
++++ b/src/frontend/host-gtk/main.cpp
+@@ -21,9 +21,11 @@ void usage(const char* argv0) {
+       "  --screenshot PATH     save a PNG of the window and exit\n"
+       "  --after-ms N          delay before the screenshot (default 3000)\n"
+       "  --demo[=KIND]         chrome demo state over about:blank (KIND: 1, osk, notice, menu)\n"
+-      "  --lang en|ru          UI language for notices (default from $LANG)\n"
++      "  --lang ar|en          UI language (default from config.json)\n"
+       "  --user-agent UA       override the user agent\n"
+       "  --chrome-dir DIR      directory with chrome.html\n"
++      "  --config FILE         config.json to preview\n"
++      "  --downloads-dir DIR   where downloads go\n"
+       "  --input LIST          press gamepad buttons after start, comma separated\n"
+       "                        (cross,circle,square,triangle,l1,r1,l2,r2,l3,r3,up,down,\n"
+       "                        left,right,options,share,touchpad,wait, or pointer:XxY\n"
+@@ -45,9 +47,6 @@ int main(int argc, char** argv) {
+                  prosperoweb::core::renamed_env_name(name).c_str());
+   }
+   prosperoweb::host::Options opt;
+-  if (const char* lang = std::getenv("LANG"); lang && std::strncmp(lang, "ru", 2) == 0) {
+-    opt.language = "ru";
+-  }
+   for (int i = 1; i < argc; ++i) {
+     const std::string arg = argv[i];
+     auto value = [&](const char* name) -> const char* {
+@@ -83,6 +82,10 @@ int main(int argc, char** argv) {
+       opt.user_agent = value("--user-agent");
+     } else if (arg == "--chrome-dir") {
+       opt.chrome_dir = value("--chrome-dir");
++    } else if (arg == "--config") {
++      opt.config = value("--config");
++    } else if (arg == "--downloads-dir") {
++      opt.downloads_dir = value("--downloads-dir");
+     } else if (arg == "--input") {
+       std::string list = value("--input");
+       std::size_t start = 0;
+diff --git a/src/frontend/ps5/ps5_addons.cpp b/src/frontend/ps5/ps5_addons.cpp
+index 9463e13..04c21be 100644
+--- a/src/frontend/ps5/ps5_addons.cpp
++++ b/src/frontend/ps5/ps5_addons.cpp
+@@ -21,6 +21,7 @@
+ #include <WebKit/WKType.h>
+ #include <WebKit/WKUserContentExtensionStoreRef.h>
+ 
++#include "lumen/config.h"
+ #include "prosperoweb/core/adblock.h"
+ #include "prosperoweb/core/filter_update.h"
+ #include "ps5_log.h"
+@@ -279,6 +280,11 @@ void Ps5Addons::start() {
+                  static_cast<long>(rl.rlim_cur), static_cast<long>(rl.rlim_max), max_lists_);
+     }
+   }
++  if (mini_only_) {
++    ads_.chunks = 1;
++    cookie_.chunks = 0;
++    cfg_.adblock.auto_update = false;  // nothing to refresh: the list ships with the app
++  }
+   ads_.filters.assign(static_cast<std::size_t>(ads_.chunks), nullptr);
+   cookie_.filters.assign(static_cast<std::size_t>(cookie_.chunks), nullptr);
+ 
+@@ -364,7 +370,10 @@ void Ps5Addons::process_next(bool is_cookie) {
+   // update wrote one, else the bundled baseline). This is the ONLY compile +
+   // attach per launch; updates never hot re-attach (see pump()).
+   const int i = set.cursor;
+-  const std::string json = read_file(chunk_path(set, i));
++  std::string json = mini_only_ && !is_cookie ? "[]" : read_file(chunk_path(set, i));
++  if (!is_cookie && i == 0 && !lumen_rules_.empty()) {
++    json = lumen::join_rule_arrays(json, lumen_rules_);
++  }
+   if (json.empty()) {
+     log_printf("addons: %s chunk %d missing; skipping", is_cookie ? "cookie" : "ads", i);
+     advance(is_cookie);
+@@ -493,6 +502,7 @@ std::vector<std::string> Ps5Addons::build_user_scripts() const {
+     nlohmann::json ab = {{"enabled", cfg_.adblock.enabled}};
+     scripts.push_back("window.__PROSPEROWEB_AB = " + ab.dump() + ";\n" + adblock_js_);
+   }
++  scripts.insert(scripts.end(), lumen_scripts_.begin(), lumen_scripts_.end());
+   if (cfg_.sponsorblock.enabled && !sponsorblock_js_.empty()) {
+     nlohmann::json cats = cfg_.sponsorblock.categories;
+     nlohmann::json sb = {{"enabled", true}, {"categories", cats}, {"api", "https://sponsor.ajay.app"}};
+diff --git a/src/frontend/ps5/ps5_addons.h b/src/frontend/ps5/ps5_addons.h
+index a197c86..35d2d74 100644
+--- a/src/frontend/ps5/ps5_addons.h
++++ b/src/frontend/ps5/ps5_addons.h
+@@ -54,6 +54,13 @@ class Ps5Addons final : public shell::AddonsBackend {
+     controller_ = controller;
+     base_scripts_ = std::move(base_scripts);
+   }
++  // Lumen: rules (a JSON array) that go after the bundled list, or replace it
++  // with mini_only, and page scripts to inject. Call before start().
++  void set_lumen(std::string rules, bool mini_only, std::vector<std::string> scripts) {
++    lumen_rules_ = std::move(rules);
++    mini_only_ = mini_only;
++    lumen_scripts_ = std::move(scripts);
++  }
+   void pump();
+ 
+   void set_on_filters_updated(std::function<void(std::int64_t)> cb) {
+@@ -112,6 +119,9 @@ class Ps5Addons final : public shell::AddonsBackend {
+   std::string addons_dir_;
+   std::string cache_dir_;
+   core::AddonsConfig cfg_;
++  std::string lumen_rules_;
++  bool mini_only_ = false;
++  std::vector<std::string> lumen_scripts_;
+   std::string adblock_js_;
+   std::string sponsorblock_js_;
+ 
+diff --git a/src/frontend/ps5/ps5_app.cpp b/src/frontend/ps5/ps5_app.cpp
+index 5fe9660..8d82ccf 100644
+--- a/src/frontend/ps5/ps5_app.cpp
++++ b/src/frontend/ps5/ps5_app.cpp
+@@ -7,6 +7,8 @@
+ #include <chrono>
+ #include <cstdlib>
+ #include <cstring>
++#include <fstream>
++#include <iterator>
+ #include <optional>
+ #include <thread>
+ 
+@@ -18,6 +20,9 @@
+ #include "prosperoweb/spawn/spawn.h"
+ 
+ #include "compose.h"
++#include "lumen/config.h"
++#include "pointer.h"
++#include "prosperoweb/core/adblock.h"
+ #include "prosperoweb/core/gamepad.h"
+ #include "prosperoweb/core/page_scripts.h"
+ #include "ps5_diagnostics.h"
+@@ -85,6 +90,24 @@ std::string ui_view(const std::string& path) {
+   const char* child = std::getenv("PROSPEROWEB_TITLE_CHILD_ROOT");
+   return ui && child ? spawn::rebase_path(path, child, ui) : path;
+ }
++
++std::string read_text(const std::string& path) {
++  std::ifstream in(path, std::ios::binary);
++  return std::string(std::istreambuf_iterator<char>(in), {});
++}
++
++// "#38BDF8" -> 0x38BDF8; fallback for anything else.
++std::uint32_t parse_colour(const nlohmann::json& theme, const char* key, std::uint32_t fallback) {
++  const auto it = theme.find(key);
++  if (it == theme.end() || !it->is_string()) return fallback;
++  const std::string s = it->get<std::string>();
++  if (s.size() != 7 || s[0] != '#' ||
++      s.find_first_not_of("0123456789abcdefABCDEF", 1) != std::string::npos) {
++    return fallback;
++  }
++  return static_cast<std::uint32_t>(std::strtoul(s.c_str() + 1, nullptr, 16));
++}
++
+ // Milliseconds since `start` (an SDL_GetPerformanceCounter() value).
+ double ms_since(std::uint64_t start) {
+   static const double ms_per_tick = 1000.0 / static_cast<double>(SDL_GetPerformanceFrequency());
+@@ -238,12 +261,25 @@ int Ps5App::run() {
+   }
+ 
+   storage_ = std::make_unique<core::FileStorage>(kBaseDir);
++  // First start: the packaged config.json becomes the user's own copy.
++  if (!storage_->read("config")) {
++    const char* title_chrome_dir = std::getenv("PROSPEROWEB_CHROME_DIR");
++    const std::string shipped = ui_view(title_chrome_dir && title_chrome_dir[0]
++                                            ? std::string(title_chrome_dir)
++                                            : std::string(kBaseDir) + "/chrome") +
++                                "/config.default.json";
++    if (const std::string text = read_text(shipped); !text.empty()) {
++      log_printf("config: first start, %s copied to %s/config.json", shipped.c_str(), kBaseDir);
++      storage_->write("config", text);
++    }
++  }
+   config_ = Ps5Config::load(*storage_);
++  display::set_pointer_colour(parse_colour(config_.lumen.theme, "accent", 0x38BDF8));
+   width_ = config_.width;
+   height_ = config_.height;
+ 
+   log_printf("SDL_CreateWindow: calling %dx%d", width_, height_);
+-  window_ = SDL_CreateWindow("ProsperoWeb", SDL_WINDOWPOS_UNDEFINED,
++  window_ = SDL_CreateWindow("Lumen", SDL_WINDOWPOS_UNDEFINED,
+                              SDL_WINDOWPOS_UNDEFINED, width_, height_, 0);
+   if (!window_) {
+     log_printf("SDL_CreateWindow failed: %s", SDL_GetError());
+@@ -282,7 +318,7 @@ int Ps5App::run() {
+                                            core::kGamepadKeyBridgeScript,
+                                            kInputTraceScript};
+   factory_ = std::make_unique<Ps5EngineFactory>(kBaseDir, user_scripts,
+-                                                config_.user_agent);
++                                                config_.user_agent, config_.lumen);
+   log_line("WebKit: context and data store created");
+   mark_splash_stage(kSplashWebKit);
+ 
+@@ -349,7 +385,12 @@ int Ps5App::run() {
+   shell::ShellController::Config cfg;
+   cfg.width = width_;
+   cfg.height = height_;
+-  cfg.home_url = config_.home_url;
++  cfg.home_url = config_.home_url.empty() ? "file://" + chrome_dir + "/home.html" : config_.home_url;
++  cfg.lumen = config_.lumen;
++  const char* ca_bundle = std::getenv("PROSPEROWEB_CA_BUNDLE");
++  downloads_ = std::make_unique<lumen::CurlDownloads>(config_.lumen.downloads_dir,
++                                                      ca_bundle ? ca_bundle : "");
++  cfg.downloads = downloads_.get();
+   // The compositor draws the pointer (display/pointer.h): moving it never
+   // repaints the chrome view.
+   cfg.native_pointer = true;
+@@ -386,6 +427,17 @@ int Ps5App::run() {
+   // wire the refresh-done callback back into the shell menu.
+   addons_->set_on_filters_updated(
+       [this](std::int64_t when) { controller_->on_filters_updated(when); });
++  {
++    const std::string dir = ui_view(chrome_dir);
++    const std::string rules = lumen::join_rule_arrays(
++        core::adblock::convert({read_text(dir + "/filters-mini.txt"),
++                                config_.lumen.custom_filters()}).json,
++        config_.lumen.allow_rules());
++    const std::string page_config = config_.lumen.page_script_config();
++    addons_->set_lumen(rules, !config_.lumen.full_lists,
++                       {page_config + read_text(dir + "/declutter.js"),
++                        page_config + read_text(dir + "/youtube.js")});
++  }
+   addons_->start();
+   // The hardware decoder only now, and off this thread (ps5_hwdec.h).
+   hwdec_startup_done();
+@@ -425,7 +477,7 @@ void Ps5App::draw_splash() {
+   std::string error;
+   const int title_px = std::max(24, surface->h * 96 / 1080);
+   const int subtitle_px = std::max(12, surface->h * 30 / 1080);
+-  const bool text = render_splash_text(font, "ProsperoWeb", title_px, splash_title_, error) &&
++  const bool text = render_splash_text(font, "Lumen", title_px, splash_title_, error) &&
+                     render_splash_text(font, "Loading…", subtitle_px, splash_subtitle_, error);
+   if (!text) {
+     splash_title_ = {};
+@@ -549,14 +601,14 @@ void Ps5App::render_loader_missing(SDL_Surface* surface) {
+   std::string error;
+   display::GrayImage l1, l2, l3, l4;
+   if (state == 2) {
+-    render_splash_text(font, "ProsperoWeb started its loader but could not connect.", head_px, l1,
++    render_splash_text(font, "Lumen started its loader but could not connect.", head_px, l1,
+                        error);
+     render_splash_text(font, "Waiting for the spawn broker on 127.0.0.1:17771 to answer.",
+                        body_px, l2, error);
+     render_splash_text(font, "Still trying — it should start on its own in a moment.", body_px, l3,
+                        error);
+   } else {
+-    render_splash_text(font, "ProsperoWeb could not reach an ELF loader.", head_px, l1, error);
++    render_splash_text(font, "Lumen could not reach an ELF loader.", head_px, l1, error);
+     render_splash_text(font, "It needs a loader on 127.0.0.1:9021 to start its web engine.",
+                        body_px, l2, error);
+     render_splash_text(font, "Start etaHEN or elfldr — it will continue on its own, no relaunch.",
+diff --git a/src/frontend/ps5/ps5_app.h b/src/frontend/ps5/ps5_app.h
+index 1b3d8fd..8c139f1 100644
+--- a/src/frontend/ps5/ps5_app.h
++++ b/src/frontend/ps5/ps5_app.h
+@@ -28,6 +28,7 @@
+ #include "ps5_engine_view.h"
+ #include "ps5_ime.h"
+ #include "ps5_presenter.h"
++#include "lumen/downloads.h"
+ #include "ps5_popup_menu.h"
+ #include "ps5_touchpad.h"
+ #include "ps5_video_overlay.h"
+@@ -113,6 +114,7 @@ class Ps5App {
+   std::atomic<bool> frame_queued_{false};
+ 
+   Ps5Config config_;
++  std::unique_ptr<lumen::CurlDownloads> downloads_;  // outlives the controller
+   std::unique_ptr<core::FileStorage> storage_;
+   std::unique_ptr<Ps5EngineFactory> factory_;
+   // Declared before controller_: the controller holds it as its add-ons
+diff --git a/src/frontend/ps5/ps5_chrome_ui.cpp b/src/frontend/ps5/ps5_chrome_ui.cpp
+index 525d51d..57b187b 100644
+--- a/src/frontend/ps5/ps5_chrome_ui.cpp
++++ b/src/frontend/ps5/ps5_chrome_ui.cpp
+@@ -110,7 +110,8 @@ void Ps5ChromeUi::load_fallback() {
+ }
+ 
+ void Ps5ChromeUi::render(const nlohmann::json& state) {
+-  web_->run_javascript("window.ps5chrome && window.ps5chrome.render(" + state.dump() +
++  web_->run_javascript("window.ps5chrome && window.ps5chrome.render(" +
++                       state.dump(-1, ' ', true, nlohmann::json::error_handler_t::replace) +
+                        ")");
+ }
+ 
+diff --git a/src/frontend/ps5/ps5_config.cpp b/src/frontend/ps5/ps5_config.cpp
+index 24f931c..38d1d90 100644
+--- a/src/frontend/ps5/ps5_config.cpp
++++ b/src/frontend/ps5/ps5_config.cpp
+@@ -51,6 +51,14 @@ Ps5Config Ps5Config::load(core::Storage& storage) {
+     cfg.natural_scroll = it->get<bool>();
+   }
+   cfg.addons = core::AddonsConfig::from_config_root(doc);
++  cfg.lumen = lumen::Config::from_json(doc);
++  cfg.language = cfg.lumen.language;
++  cfg.addons.sponsorblock.enabled = cfg.lumen.youtube_skip_sponsors;
++  if (auto it = doc.find("adblock"); it != doc.end() && it->is_object()) {
++    if (auto on = it->find("enabled"); on != it->end() && on->is_boolean()) {
++      cfg.addons.adblock.enabled = on->get<bool>();
++    }
++  }
+ 
+   return cfg;
+ }
+@@ -58,13 +66,16 @@ Ps5Config Ps5Config::load(core::Storage& storage) {
+ namespace {
+ // Read config.json, apply `mutate` to its root object (preserving every other
+ // key), and write it back. Returns false on write failure.
+-bool update_config(core::Storage& storage, const std::function<void(nlohmann::json&)>& mutate) {
+-  nlohmann::json doc = nlohmann::json::object();
++// Ordered, so the file keeps the layout the user edits by hand.
++bool update_config(core::Storage& storage,
++                   const std::function<void(nlohmann::ordered_json&)>& mutate) {
++  nlohmann::ordered_json doc = nlohmann::ordered_json::object();
+   if (auto raw = storage.read("config")) {
+-    nlohmann::json parsed = nlohmann::json::parse(*raw, nullptr, /*allow_exceptions=*/false);
+-    if (parsed.is_object()) {
+-      doc = std::move(parsed);
++    auto parsed = nlohmann::ordered_json::parse(*raw, nullptr, /*allow_exceptions=*/false);
++    if (!parsed.is_object()) {
++      return false;  // a typo in the file: never overwrite the user's work
+     }
++    doc = std::move(parsed);
+   }
+   mutate(doc);
+   return storage.write("config", doc.dump(2));
+@@ -72,11 +83,16 @@ bool update_config(core::Storage& storage, const std::function<void(nlohmann::js
+ }  // namespace
+ 
+ bool Ps5Config::save_addons(core::Storage& storage, const core::AddonsConfig& addons) {
+-  return update_config(storage, [&](nlohmann::json& doc) { doc["addons"] = addons.to_json(); });
++  return update_config(storage, [&](nlohmann::ordered_json& doc) {
++    doc["addons"] = addons.to_json();
++    if (auto& block = doc["adblock"]; block.is_object() || block.is_null()) {
++      block["enabled"] = addons.adblock.enabled;
++    }
++  });
+ }
+ 
+ bool Ps5Config::save_natural_scroll(core::Storage& storage, bool natural_scroll) {
+-  return update_config(storage, [&](nlohmann::json& doc) { doc["natural_scroll"] = natural_scroll; });
++  return update_config(storage, [&](nlohmann::ordered_json& doc) { doc["natural_scroll"] = natural_scroll; });
+ }
+ 
+ }  // namespace prosperoweb::frontend
+diff --git a/src/frontend/ps5/ps5_config.h b/src/frontend/ps5/ps5_config.h
+index a816fdc..44cc14b 100644
+--- a/src/frontend/ps5/ps5_config.h
++++ b/src/frontend/ps5/ps5_config.h
+@@ -5,6 +5,7 @@
+ 
+ #include <string>
+ 
++#include "lumen/config.h"
+ #include "prosperoweb/core/addons_config.h"
+ 
+ namespace prosperoweb::core {
+@@ -20,9 +21,9 @@ inline constexpr const char* kDefaultUserAgent =
+     "(KHTML, like Gecko) Version/17.5 Safari/605.1.15";
+ 
+ struct Ps5Config {
+-  std::string home_url = "https://duckduckgo.com/";
++  std::string home_url;  // empty: the start page, home.html beside chrome.html
+   std::string user_agent = kDefaultUserAgent;
+-  std::string language = "en";  // "en" or "ru"
++  std::string language = "ar";  // "ar" or "en"
+   // Directory where chrome.html and its assets are installed, as the
+   // WebProcess sees it. PROSPEROWEB_CHROME_DIR (the native title's
+   // <title>/data/chrome) replaces the default.
+@@ -37,6 +38,8 @@ struct Ps5Config {
+   bool natural_scroll = false;
+   // Bundled add-ons (ad blocker, SponsorBlock); defaults when absent.
+   core::AddonsConfig addons;
++  // Theme, shortcuts, blocking and downloads.
++  lumen::Config lumen;
+ 
+   // Reads "config" from storage (JSON). Missing or invalid keys keep the
+   // defaults. Never throws.
+diff --git a/src/frontend/ps5/ps5_engine_view.cpp b/src/frontend/ps5/ps5_engine_view.cpp
+index 5931c03..fb58766 100644
+--- a/src/frontend/ps5/ps5_engine_view.cpp
++++ b/src/frontend/ps5/ps5_engine_view.cpp
+@@ -17,6 +17,7 @@
+ 
+ #include <nlohmann/json.hpp>
+ 
++#include "lumen/policy.h"
+ #include "ps5_log.h"
+ #include "wk_helpers.h"
+ 
+@@ -106,11 +107,15 @@ Ps5EngineView::Ps5EngineView(shell::EngineViewClient& client, WKContextRef conte
+                              WKWebsiteDataStoreRef data_store,
+                              const std::vector<std::string>& user_scripts,
+                              const std::string& user_agent,
+-                             WKUserContentControllerRef shared_controller)
+-    : client_(client) {
++                             WKUserContentControllerRef shared_controller,
++                             const lumen::Config& lumen)
++    : client_(client), lumen_(lumen), user_agent_(user_agent) {
+   WkWebView::Callbacks cb;
+   cb.load_started = [this]() { client_.load_started(); };
+-  cb.load_finished = [this]() { client_.load_finished(); };
++  cb.load_finished = [this]() {
++    page_loaded_ = true;
++    client_.load_finished();
++  };
+   cb.load_failed = [this](const std::string& url, const std::string& err) {
+     client_.load_failed(url, err);
+   };
+@@ -129,8 +134,17 @@ Ps5EngineView::Ps5EngineView(shell::EngineViewClient& client, WKContextRef conte
+     cursor_ = cursor;
+     client_.cursor_changed(cursor);
+   };
+-  cb.create_new_page = [this](const std::string& url) {
+-    client_.new_window_requested(url);
++  cb.create_new_page = [this](const std::string& url, bool link_click) {
++    client_.new_window_requested(url, link_click);
++  };
++  cb.take_download = [this](const WkWebView::Callbacks::Response& r) {
++    if (!lumen::should_download(lumen_, {r.url, r.mime, r.status, r.attachment, r.can_show,
++                                         r.main_frame})) {
++      return false;
++    }
++    log_printf("download: %s (%s)", r.url.c_str(), r.mime.c_str());
++    start_download(r);
++    return true;
+   };
+   cb.script_message = [this](const std::string& json) {
+     // Focus reports from core::kFocusReporterScript drive the OSK auto-open;
+@@ -160,6 +174,33 @@ Ps5EngineView::Ps5EngineView(shell::EngineViewClient& client, WKContextRef conte
+   }
+ }
+ 
++// The page's own script-visible cookies go along when the file is on the same
++// host. HttpOnly cookies have no C API getter, so some files behind a login
++// cannot be saved.
++void Ps5EngineView::start_download(const WkWebView::Callbacks::Response& r) {
++  lumen::DownloadRequest request{r.url, r.suggested_name, {}, user_agent_, {}};
++  if (!page_loaded_) {  // a tab opened just for this file: no page to ask
++    client_.download_requested(request);
++    return;
++  }
++  web_->evaluate("return JSON.stringify([location.href, location.host, document.cookie])",
++                 [this, request](std::optional<std::string> result) mutable {
++                   const auto page = nlohmann::json::parse(result.value_or(""), nullptr, false);
++                   if (page.is_array() && page.size() == 3 && page[0].is_string() &&
++                       page[1].is_string() && page[2].is_string()) {
++                     const std::string href = page[0].get<std::string>();
++                     const std::string host = page[1].get<std::string>();
++                     if (href.starts_with("http")) {
++                       request.referer = href.substr(0, href.find('#'));
++                     }
++                     if (!host.empty() && request.url.starts_with("https://" + host + "/")) {
++                       request.cookies = page[2].get<std::string>();
++                     }
++                   }
++                   client_.download_requested(request);
++                 });
++}
++
+ void Ps5EngineView::load(const std::string& url) { web_->load_url(url); }
+ void Ps5EngineView::go_back() { web_->go_back(); }
+ void Ps5EngineView::go_forward() { web_->go_forward(); }
+@@ -205,8 +246,8 @@ void Ps5EngineView::set_user_agent(const std::string& ua) { web_->set_user_agent
+ 
+ Ps5EngineFactory::Ps5EngineFactory(const std::string& base_dir,
+                                    std::vector<std::string> user_scripts,
+-                                   std::string user_agent)
+-    : user_scripts_(std::move(user_scripts)), user_agent_(std::move(user_agent)) {
++                                   std::string user_agent, const lumen::Config& lumen)
++    : lumen_(lumen), user_scripts_(std::move(user_scripts)), user_agent_(std::move(user_agent)) {
+   WKContextConfigurationRef ctx_config = WKContextConfigurationCreate();
+   // The launcher's argv[0] is the role name; our patched
+   // ProcessLauncherPlayStation ignores the stored path, but set the role names
+@@ -286,7 +327,7 @@ std::unique_ptr<shell::EngineView> Ps5EngineFactory::create(
+   // The shared controller already carries the add-ons, so new views are
+   // covered without any per-view attach.
+   return std::make_unique<Ps5EngineView>(client, context_, data_store_, user_scripts_, user_agent_,
+-                                         shared_content_controller_);
++                                         shared_content_controller_, lumen_);
+ }
+ 
+ }  // namespace prosperoweb::frontend
+diff --git a/src/frontend/ps5/ps5_engine_view.h b/src/frontend/ps5/ps5_engine_view.h
+index 112988f..a037a88 100644
+--- a/src/frontend/ps5/ps5_engine_view.h
++++ b/src/frontend/ps5/ps5_engine_view.h
+@@ -10,6 +10,7 @@
+ 
+ #include <WebKit/WKBase.h>
+ 
++#include "lumen/config.h"
+ #include "prosperoweb/shell/engine_view.h"
+ #include "wk_web_view.h"
+ 
+@@ -22,7 +23,8 @@ class Ps5EngineView final : public shell::EngineView {
+                 WKWebsiteDataStoreRef data_store,
+                 const std::vector<std::string>& user_scripts,
+                 const std::string& user_agent,
+-                WKUserContentControllerRef shared_controller);
++                WKUserContentControllerRef shared_controller,
++                const lumen::Config& lumen);
+   ~Ps5EngineView() override = default;
+ 
+   // shell::EngineView
+@@ -42,12 +44,18 @@ class Ps5EngineView final : public shell::EngineView {
+   void request_exit_fullscreen() override;
+   void run_javascript(const std::string& js) override;
+   void set_user_agent(const std::string& user_agent) override;
++  void set_zoom(float factor) override { web_->set_zoom(factor); }
+ 
+   // Compositor access for the frame loop.
+   WkWebView& web() { return *web_; }
+ 
+  private:
++  void start_download(const WkWebView::Callbacks::Response& response);
++
+   shell::EngineViewClient& client_;
++  const lumen::Config& lumen_;
++  std::string user_agent_;
++  bool page_loaded_ = false;
+   shell::PageCursor cursor_ = shell::PageCursor::Pointer;
+   std::unique_ptr<WkWebView> web_;
+   int buttons_logged_ = 0;  // console diagnostics: the first presses/releases
+@@ -61,7 +69,7 @@ class Ps5EngineFactory final : public shell::EngineFactory {
+   // bridge).
+   Ps5EngineFactory(const std::string& base_dir,
+                    std::vector<std::string> user_scripts,
+-                   std::string user_agent);
++                   std::string user_agent, const lumen::Config& lumen);
+   ~Ps5EngineFactory() override;
+ 
+   std::unique_ptr<shell::EngineView> create(shell::EngineViewClient& client) override;
+@@ -78,6 +86,7 @@ class Ps5EngineFactory final : public shell::EngineFactory {
+   const std::vector<std::string>& base_scripts() const { return base_scripts_; }
+ 
+  private:
++  const lumen::Config& lumen_;
+   WKContextRef context_ = nullptr;
+   WKWebsiteDataStoreRef data_store_ = nullptr;
+   std::vector<std::string> user_scripts_;
+diff --git a/src/frontend/ps5/wk_web_view.cpp b/src/frontend/ps5/wk_web_view.cpp
+index dccd889..11dc9b5 100644
+--- a/src/frontend/ps5/wk_web_view.cpp
++++ b/src/frontend/ps5/wk_web_view.cpp
+@@ -20,6 +20,9 @@
+ #include <WebKit/WKPreferencesRefPrivate.h>
+ #include <WebKit/WKScriptMessageRef.h>
+ #include <WebKit/WKFrameInfoRef.h>
++#include <WebKit/WKFramePolicyListener.h>
++#include <WebKit/WKNavigationResponseRef.h>
++#include <WebKit/WKURLResponse.h>
+ #include <WebKit/WKString.h>
+ #include <WebKit/WKType.h>
+ #include <WebKit/WKURL.h>
+@@ -191,8 +194,50 @@ void evaluate_finished(WKTypeRef result, WKErrorRef error, void* context) {
+ 
+ // --- navigation client ----------------------------------------------------
+ 
++std::string consume_wk_string(WKStringRef s) {
++  std::string out = to_std_string(s);
++  if (s) {
++    WKRelease(s);
++  }
++  return out;
++}
++
++// Files are not loaded into the page: the frontend downloads them.
++void nav_decide_response(WKPageRef, WKNavigationResponseRef navigation,
++                         WKFramePolicyListenerRef listener, WKTypeRef, const void* ci) {
++  auto* self = self_of(ci);
++  auto& cb = self->callbacks();
++  WKURLResponseRef response = navigation ? WKNavigationResponseCopyResponse(navigation) : nullptr;
++  if (response && cb.take_download) {
++    WkWebView::Callbacks::Response r;
++    r.url = consume_wk_url(WKURLResponseCopyURL(response));
++    r.mime = consume_wk_string(WKURLResponseCopyMIMEType(response));
++    r.suggested_name = consume_wk_string(WKURLResponseCopySuggestedFilename(response));
++    r.status = WKURLResponseHTTPStatusCode(response);
++    r.attachment = WKURLResponseIsAttachment(response);
++    r.can_show = WKNavigationResponseCanShowMIMEType(navigation);
++    if (WKFrameInfoRef frame = WKNavigationResponseCopyFrameInfo(navigation)) {
++      r.main_frame = WKFrameInfoGetIsMainFrame(frame);
++      WKRelease(frame);
++    }
++    if (cb.take_download(r)) {
++      WKRelease(response);
++      if (r.main_frame) {
++        self->note_download_claimed();
++      }
++      WKFramePolicyListenerIgnore(listener);
++      return;
++    }
++  }
++  if (response) {
++    WKRelease(response);
++  }
++  WKFramePolicyListenerUse(listener);
++}
++
+ void nav_did_start(WKPageRef, WKNavigationRef, WKTypeRef, const void* ci) {
+   self_of(ci)->note_navigation();
++  self_of(ci)->consume_download_failure();  // a mark an earlier load left behind
+   auto& cb = self_of(ci)->callbacks();
+   if (cb.load_started) {
+     cb.load_started();
+@@ -208,6 +253,9 @@ void nav_did_finish(WKPageRef, WKNavigationRef, WKTypeRef, const void* ci) {
+ 
+ void nav_did_fail(WKPageRef page, WKNavigationRef, WKErrorRef error,
+                   WKTypeRef, const void* ci) {
++  if (self_of(ci)->consume_download_failure()) {
++    return;  // stopped by nav_decide_response(), not an error
++  }
+   auto& cb = self_of(ci)->callbacks();
+   if (!cb.load_failed) {
+     return;
+@@ -271,7 +319,8 @@ WKPageRef ui_create_new_page(WKPageRef, WKPageConfigurationRef,
+       std::string url = consume_wk_url(WKURLRequestCopyURL(req));
+       WKRelease(req);
+       if (!url.empty()) {
+-        cb.create_new_page(url);
++        cb.create_new_page(url, WKNavigationActionGetNavigationType(action) ==
++                                    kWKFrameNavigationTypeLinkClicked);
+       }
+     }
+   }
+@@ -485,7 +534,9 @@ WkWebView::WkWebView(WKContextRef context, WKWebsiteDataStoreRef data_store,
+     WKPreferencesSetDefaultFontSize(preferences_, 16);
+     WKPreferencesSetDefaultFixedFontSize(preferences_, 13);
+   }
+-  WKPreferencesSetJavaScriptCanOpenWindowsAutomatically(preferences_, true);
++  // Without a click the engine itself refuses window.open(); with one the shell
++  // decides (lumen::allow_new_window()).
++  WKPreferencesSetJavaScriptCanOpenWindowsAutomatically(preferences_, false);
+ 
+   WKPageConfigurationRef config = WKPageConfigurationCreate();
+   WKPageConfigurationSetContext(config, context);
+@@ -516,6 +567,7 @@ WkWebView::WkWebView(WKContextRef context, WKWebsiteDataStoreRef data_store,
+   WKPageNavigationClientV0 nav_client{};
+   nav_client.base.version = 0;
+   nav_client.base.clientInfo = this;
++  nav_client.decidePolicyForNavigationResponse = &nav_decide_response;
+   nav_client.didStartProvisionalNavigation = &nav_did_start;
+   nav_client.didFinishNavigation = &nav_did_finish;
+   nav_client.didFailNavigation = &nav_did_fail;
+@@ -682,6 +734,8 @@ void WkWebView::key(std::uint32_t keysym, std::uint32_t wk_modifiers,
+   WKPageHandleKeyboardEvent(page_, e);
+ }
+ 
++void WkWebView::set_zoom(float factor) { WKPageSetPageZoomFactor(page_, factor); }
++
+ void WkWebView::run_javascript(const std::string& js) {
+   auto s = make_wk_string(js);
+   WKPageEvaluateJavaScriptInMainFrame(page_, s.get(), nullptr, nullptr);
+diff --git a/src/frontend/ps5/wk_web_view.h b/src/frontend/ps5/wk_web_view.h
+index 7540715..e9e0954 100644
+--- a/src/frontend/ps5/wk_web_view.h
++++ b/src/frontend/ps5/wk_web_view.h
+@@ -15,6 +15,7 @@
+ #include <memory>
+ #include <optional>
+ #include <string>
++#include <utility>
+ #include <vector>
+ 
+ #include <WebKit/WKBase.h>
+@@ -47,7 +48,19 @@ class WkWebView {
+     std::function<void(const std::string& url)> url_changed;
+     std::function<void(const std::string& title)> title_changed;
+     std::function<void(bool can_back, bool can_forward)> nav_state_changed;
+-    std::function<void(const std::string& url)> create_new_page;
++    // link_click: a target=_blank link, not window.open().
++    std::function<void(const std::string& url, bool link_click)> create_new_page;
++    // Asked for every response; true saves it as a file instead of showing it.
++    struct Response {
++      std::string url;
++      std::string mime;
++      std::string suggested_name;
++      int status = 0;
++      bool attachment = false;
++      bool can_show = true;
++      bool main_frame = true;
++    };
++    std::function<bool(const Response&)> take_download;
+     // Body of a window.webkit.messageHandlers.<name>.postMessage(), as JSON
+     // (a string body is passed as is). Delivered natively when WebKit has
+     // user message handlers, otherwise through the bridge (poll_all()).
+@@ -129,6 +142,10 @@ class WkWebView {
+            const std::string& text);
+ 
+   void run_javascript(const std::string& js);
++  void set_zoom(float factor);
++  // The load that just failed was one take_download() claimed. Clears the mark.
++  bool consume_download_failure() { return std::exchange(download_claimed_, false); }
++  void note_download_claimed() { download_claimed_ = true; }
+   // Runs body as an async function in the main frame, without a user
+   // gesture (`return` a value). done receives the result as a string (a
+   // non-string result serialised as JSON), or nullopt if the script failed
+@@ -169,6 +186,7 @@ class WkWebView {
+   void note_native_message(const char* why);
+ 
+  private:
++  bool download_claimed_ = false;
+   // C-API trampolines (clientInfo == this).
+   static void s_needs_display(WKViewRef, WKRect, const void*);
+   static void s_enter_fullscreen(WKViewRef, const void*);
+diff --git a/src/ps5/display/pointer.cpp b/src/ps5/display/pointer.cpp
+index 42d70e6..53a987b 100644
+--- a/src/ps5/display/pointer.cpp
++++ b/src/ps5/display/pointer.cpp
+@@ -21,6 +21,9 @@ constexpr float kOutline = 2.0f;
+ constexpr float kDot = 3.0f;
+ constexpr float kShadowOffset = 4.0f;
+ constexpr float kShadowBlur = 6.0f;
++constexpr float kGlow = 13.0f;
++
++std::uint32_t g_accent = 0x38BDF8;
+ 
+ struct Rgba {
+   float r = 0, g = 0, b = 0, a = 0;  // premultiplied
+@@ -67,9 +70,14 @@ PointerSprite build() {
+       const float shadow = 1.0f - shadow_t * shadow_t * (3.0f - 2.0f * shadow_t);
+       // Like CSS outer shadows it is not painted under the ring itself.
+       const float outside = std::clamp(d - kRadius + 0.5f, 0.0f, 1.0f);
++      const float ar = static_cast<float>(g_accent >> 16 & 0xFF) / 255.0f;
++      const float ag = static_cast<float>(g_accent >> 8 & 0xFF) / 255.0f;
++      const float ab = static_cast<float>(g_accent & 0xFF) / 255.0f;
++      const float glow = std::clamp(1.0f - (d - kRadius) / kGlow, 0.0f, 1.0f);
+       Rgba c = colour(0, 0, 0, 0.45f, shadow * outside);
+-      c = over(colour(0, 0, 0, 0.55f, ring(d, kRadius, outer)), c);
+-      c = over(colour(61 / 255.0f, 139 / 255.0f, 1.0f, 0.25f, disc(d, kRadius - kBorder)), c);
++      c = over(colour(ar, ag, ab, 0.55f, glow * glow * outside), c);
++      c = over(colour(0, 0, 0, 0.35f, ring(d, kRadius, outer)), c);
++      c = over(colour(ar, ag, ab, 0.28f, disc(d, kRadius - kBorder)), c);
+       c = over(colour(1, 1, 1, 1, ring(d, kRadius - kBorder, kRadius)), c);
+       c = over(colour(1, 1, 1, 1, disc(d, kDot)), c);
+       s.pixels[static_cast<std::size_t>(y) * kSize + x] = pack(c);
+@@ -80,6 +88,8 @@ PointerSprite build() {
+ 
+ }  // namespace
+ 
++void set_pointer_colour(std::uint32_t rgb) { g_accent = rgb; }
++
+ const PointerSprite& pointer_sprite() {
+   static const PointerSprite sprite = build();
+   return sprite;
+diff --git a/src/ps5/display/pointer.h b/src/ps5/display/pointer.h
+index a05e74f..ec2dca5 100644
+--- a/src/ps5/display/pointer.h
++++ b/src/ps5/display/pointer.h
+@@ -20,6 +20,9 @@ struct PointerSprite {
+   std::vector<std::uint32_t> pixels;
+ };
+ 
++// The ring's fill and glow, 0xRRGGBB. Call before the first draw.
++void set_pointer_colour(std::uint32_t rgb);
++
+ // Built once (antialiased, with a soft drop shadow).
+ const PointerSprite& pointer_sprite();
+ 
+diff --git a/src/shell/CMakeLists.txt b/src/shell/CMakeLists.txt
+index 2d900b2..4b11a19 100644
+--- a/src/shell/CMakeLists.txt
++++ b/src/shell/CMakeLists.txt
+@@ -7,5 +7,5 @@ add_library(prosperoweb::shell ALIAS prosperoweb_shell)
+ target_include_directories(prosperoweb_shell PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+ target_compile_features(prosperoweb_shell PUBLIC cxx_std_20)
+ target_link_libraries(prosperoweb_shell
+-  PUBLIC prosperoweb::core
++  PUBLIC prosperoweb::core lumen::core lumen::downloads
+   PRIVATE prosperoweb_warnings)
+diff --git a/src/shell/include/prosperoweb/shell/engine_view.h b/src/shell/include/prosperoweb/shell/engine_view.h
+index caf9b29..7b238cf 100644
+--- a/src/shell/include/prosperoweb/shell/engine_view.h
++++ b/src/shell/include/prosperoweb/shell/engine_view.h
+@@ -5,6 +5,8 @@
+ #include <memory>
+ #include <string>
+ 
++#include "lumen/downloads.h"
++
+ namespace prosperoweb::shell {
+ 
+ // The mouse cursor the page asks for (CSS `cursor`), as far as the engine
+@@ -29,8 +31,11 @@ class EngineViewClient {
+   // A message posted by the injected page scripts to the "prosperoweb"
+   // handler, serialized as JSON (e.g. {"type":"eme","keySystem":..,"origin":..}).
+   virtual void script_message(const std::string& json) = 0;
+-  // window.open() / target=_blank; the shell opens the URL in a new tab.
+-  virtual void new_window_requested(const std::string& url) = 0;
++  // window.open() (link_click false) or a target=_blank link (true); the
++  // shell opens a tab or drops the request (lumen::allow_new_window()).
++  virtual void new_window_requested(const std::string& url, bool link_click) = 0;
++  // A navigation turned out to be a file; the engine stopped loading it.
++  virtual void download_requested(const lumen::DownloadRequest&) {}
+   // An editable element gained (true) or lost (false) focus.
+   virtual void text_input_focused(bool focused) = 0;
+   // The page changed the cursor under the pointer (engines that report it).
+@@ -101,6 +106,8 @@ class EngineView {
+   // Optional: lets the engine report media/EME capabilities. No-op by default.
+   virtual void evaluate_capabilities() {}
+   virtual void set_user_agent(const std::string& user_agent) = 0;
++  // Page zoom, 1.0 = 100%.
++  virtual void set_zoom(float) {}
+ };
+ 
+ class EngineFactory {
+diff --git a/src/shell/include/prosperoweb/shell/shell_controller.h b/src/shell/include/prosperoweb/shell/shell_controller.h
+index 8e29900..60f76d3 100644
+--- a/src/shell/include/prosperoweb/shell/shell_controller.h
++++ b/src/shell/include/prosperoweb/shell/shell_controller.h
+@@ -12,6 +12,9 @@
+ 
+ #include <nlohmann/json.hpp>
+ 
++#include "lumen/config.h"
++#include "lumen/downloads.h"
++
+ #include "prosperoweb/core/addons_config.h"
+ #include "prosperoweb/core/bookmarks.h"
+ #include "prosperoweb/core/drm_policy.h"
+@@ -63,7 +66,11 @@ class ShellController {
+     int height = 1080;
+     std::string home_url = "about:blank";
+     std::string user_agent;
+-    std::string language = "en";  // "en" or "ru"
++    std::string language = "en";  // "en", "ar" or "ru"
++    // Theme, shortcuts, pop-up policy and so on, from config.json.
++    lumen::Config lumen;
++    // Saves files in the background; nullptr disables downloads.
++    lumen::Downloads* downloads = nullptr;
+     // Input/feature probe page, offered as "Diagnostics" in the main menu
+     // (opens in a new tab); no menu item when empty.
+     std::string diagnostics_url;
+@@ -177,6 +184,11 @@ class ShellController {
+   // Renders the chrome now, regardless of the dirty flag.
+   void render_now();
+ 
++  // True while the active tab shows the start page (Config::home_url).
++  bool on_home() const;
++  // The page zoom the user asked for on the active tab.
++  float zoom() const;
++
+   // Introspection (frontends and tests).
+   Focus focus() const { return focus_; }
+   core::Mode mode() const;
+@@ -193,8 +205,8 @@ class ShellController {
+   bool pointer_visible() const;
+   // The cursor the active page last asked for.
+   PageCursor page_cursor() const;
+-  // Window y of the content view's top edge: the chrome band height while
+-  // the chrome is visible, else 0. The content view is width x (height -
++  // Window y of the content view's top edge. Always 0: the glass chrome floats
++  // over the page, so showing it never reflows the page. The content view is width x (height -
+   // content_top()) and page coordinates are window coordinates minus this.
+   int content_top() const;
+   EngineView* active_view();
+@@ -218,6 +230,9 @@ class ShellController {
+     std::unique_ptr<EngineView> view;
+     bool loaded = false;  // a URL was sent to the view
+     PageCursor cursor = PageCursor::Pointer;
++    bool finished = false;     // a page has loaded in this tab
++    float zoom = 0.0f;         // requested; 0 = the configured default
++    float shown_zoom = 1.0f;   // what the engine has now, eased towards zoom
+   };
+ 
+   struct Notice {
+@@ -251,6 +266,7 @@ class ShellController {
+     std::string label;
+     std::string url;
+     std::function<void()> run;
++    std::string icon = {};
+   };
+ 
+   // Engine callbacks (per tab).
+@@ -263,7 +279,9 @@ class ShellController {
+   void on_fullscreen_entered(std::uint64_t id);
+   void on_fullscreen_exited(std::uint64_t id);
+   void on_script_message(std::uint64_t id, const std::string& json);
+-  void on_new_window(std::uint64_t id, const std::string& url);
++  void on_new_window(std::uint64_t id, const std::string& url, bool link_click);
++  void on_download(std::uint64_t id, const lumen::DownloadRequest& request);
++  void on_home_message(const nlohmann::json& msg);
+   void on_text_input_focused(std::uint64_t id, bool focused);
+   void on_cursor_changed(std::uint64_t id, PageCursor cursor);
+ 
+@@ -286,6 +304,21 @@ class ShellController {
+   void apply_geometry();
+   void sync_visibility();
+ 
++  // Start page. call is a method call on window.lumenHome.
++  bool is_home_url(const std::string& url) const;
++  void home_call(const std::string& call);
++  void push_home();
++  void go_home();
++  const char* tr(const char* ar, const char* en) const;
++  void show_toast(std::string text);
++  // Zoom.
++  float target_zoom(std::uint64_t id, const TabEntry& entry) const;
++  void change_zoom(float delta);  // 0 goes back to the default
++  void ease_zoom(float dt_seconds);
++  // Overlay timers and download progress; called from tick().
++  void update_overlays(float dt_seconds);
++  bool ring_visible() const { return downloads_active_ > 0 || ring_done_left_ > 0.0f; }
++
+   // Input helpers.
+   void click_at_pointer();
+   // The pad's button on the page: mouse down now, up on release.
+@@ -369,6 +402,19 @@ class ShellController {
+   std::optional<FocusedField> focused_field_;
+   std::optional<TextRequest> text_request_;
+   bool menu_open_ = false;
++  bool menu_pointer_ = false;  // the stick, not the D-pad, was used last
++  bool home_dpad_ = true;      // the same on the start page; no pointer until it moves
++  std::optional<std::uint64_t> close_on_tick_;  // a tab a download left empty
++  float closing_left_ = 0.0f;  // the panel is sliding out
++  float peek_left_ = 0.0f;     // the tab strip shows after L1/R1
++  float toast_left_ = 0.0f;
++  std::string toast_;
++  float ring_done_left_ = 0.0f;
++  float poll_left_ = 0.0f;
++  float zoom_step_left_ = 0.0f;
++  std::size_t downloads_active_ = 0;
++  int downloads_percent_ = -1;  // -1 while a size is unknown
++  std::string downloads_key_;   // what the start page last got
+   MenuSection menu_section_ = MenuSection::Main;
+   std::vector<MenuItem> menu_items_;
+   std::size_t menu_selected_ = 0;
+diff --git a/src/shell/shell_controller.cpp b/src/shell/shell_controller.cpp
+index 044076a..e81f05a 100644
+--- a/src/shell/shell_controller.cpp
++++ b/src/shell/shell_controller.cpp
+@@ -6,6 +6,7 @@
+ #include <ctime>
+ #include <utility>
+ 
++#include "lumen/policy.h"
+ #include "prosperoweb/core/url_normalizer.h"
+ 
+ namespace prosperoweb::shell {
+@@ -40,6 +41,36 @@ bool is_internal_url(const std::string& url) {
+   return url.empty() || url.starts_with("about:") || url.starts_with("file:");
+ }
+ 
++// Timings match the CSS transitions in ui/chrome/chrome.css.
++constexpr float kPanelCloseSeconds = 0.26f;
++constexpr float kPeekSeconds = 1.4f;
++constexpr float kToastSeconds = 2.6f;
++constexpr float kFadeSeconds = 0.3f;
++constexpr float kRingDoneSeconds = 3.0f;
++constexpr float kPollSeconds = 0.25f;
++constexpr float kZoomStepSeconds = 0.05f;
++
++constexpr const char* kDrmAr =
++    "هذا الموقع يطلب تشغيل فيديو محمي (DRM). المتصفح لا يحتوي على وحدة فك الحماية، "
++    "لذلك لن تعمل الفيديوهات المحمية هنا.";
++
++// A string member, or "". Pages can post anything: a wrong type must not throw.
++std::string text_of(const json& message, const char* key) {
++  const auto it = message.find(key);
++  return it != message.end() && it->is_string() ? it->get<std::string>() : std::string();
++}
++
++const char* download_state_name(lumen::DownloadState s) {
++  switch (s) {
++    case lumen::DownloadState::Queued: return "queued";
++    case lumen::DownloadState::Running: return "running";
++    case lumen::DownloadState::Done: return "done";
++    case lumen::DownloadState::Failed: return "failed";
++    case lumen::DownloadState::Cancelled: return "cancelled";
++  }
++  return "failed";
++}
++
+ const char* focus_name(ShellController::Focus focus) {
+   switch (focus) {
+     case ShellController::Focus::Page: return "page";
+@@ -118,7 +149,12 @@ class ShellController::TabClient final : public EngineViewClient {
+   void script_message(const std::string& json_text) override {
+     owner_.on_script_message(id_, json_text);
+   }
+-  void new_window_requested(const std::string& url) override { owner_.on_new_window(id_, url); }
++  void new_window_requested(const std::string& url, bool link_click) override {
++    owner_.on_new_window(id_, url, link_click);
++  }
++  void download_requested(const lumen::DownloadRequest& request) override {
++    owner_.on_download(id_, request);
++  }
+   void text_input_focused(bool focused) override { owner_.on_text_input_focused(id_, focused); }
+   void cursor_changed(PageCursor cursor) override { owner_.on_cursor_changed(id_, cursor); }
+ 
+@@ -152,11 +188,17 @@ ShellController::~ShellController() {
+ void ShellController::start() {
+   session_.load_history(history_);
+   session_.load_bookmarks(bookmarks_);
+-  if (!session_.load_tabs(tabs_) || tabs_.empty()) {
+-    open_tab(config_.home_url, true);
+-  } else {
+-    after_tab_switch();
++  // The browser always starts on the start page; restored tabs wait beside it
++  // and load when first shown.
++  if (session_.load_tabs(tabs_)) {
++    std::vector<std::uint64_t> stale;
++    for (const auto& tab : tabs_.tabs()) {
++      if (is_internal_url(tab.url)) stale.push_back(tab.id);
++    }
++    for (const auto id : stale) tabs_.close(id);
++    if (tabs_.full()) tabs_.close(tabs_.tabs().front().id);
+   }
++  open_tab(config_.home_url, true);
+   apply_geometry();
+   render_now();
+ }
+@@ -228,9 +270,7 @@ EngineView* ShellController::active_view() {
+ 
+ std::optional<std::uint64_t> ShellController::open_tab(const std::string& url, bool load_now) {
+   if (tabs_.full()) {
+-    show_notice({"error", "Tab limit reached",
+-                 "Close a tab before opening a new one (at most " +
+-                     std::to_string(core::TabManager::kMaxTabs) + " tabs)."});
++    show_toast(tr("أغلق تبويباً أولاً، الحد الأقصى 8", "Close a tab first (8 at most)"));
+     return std::nullopt;
+   }
+   const auto id = tabs_.open(url);
+@@ -336,7 +376,7 @@ void ShellController::apply_geometry() {
+ }
+ 
+ void ShellController::navigate(const std::string& input) {
+-  const std::string url = core::UrlNormalizer::normalize(input);
++  const std::string url = core::UrlNormalizer::normalize(input, config_.lumen.search_url);
+   const auto id = tabs_.active_id();
+   if (!id) {
+     open_tab(url, true);
+@@ -352,9 +392,9 @@ void ShellController::load_in_tab(std::uint64_t id, const std::string& url) {
+     pending_nav_ = PendingNavigation{id, url};
+     tabs_.update_url(id, url);
+     show_notice({"drm",
+-                 language() == core::Language::Ru ? "Защищённое видео не поддерживается"
+-                                                  : "Protected video is not supported",
+-                 std::string(core::DrmPolicy::notice_text(language()))});
++                 tr("الفيديو المحمي غير مدعوم", "Protected video is not supported"),
++                 config_.language == "ar" ? std::string(kDrmAr)
++                                          : std::string(core::DrmPolicy::notice_text(language()))});
+     return;
+   }
+   load_in_tab_now(id, url);
+@@ -373,6 +413,9 @@ void ShellController::load_in_tab_now(std::uint64_t id, const std::string& url)
+ // Engine callbacks
+ 
+ void ShellController::on_url_changed(std::uint64_t id, const std::string& url) {
++  if (url.empty()) {
++    return;
++  }
+   if (tabs_.update_url(id, url)) {
+     mark_dirty();
+     mark_session_dirty();
+@@ -394,6 +437,13 @@ void ShellController::on_load_started(std::uint64_t id) {
+ 
+ void ShellController::on_load_finished(std::uint64_t id) {
+   tabs_.set_loading(id, false);
++  if (auto it = entries_.find(id); it != entries_.end()) {
++    it->second.finished = true;
++  }
++  if (on_home() && tabs_.active_id() == id) {
++    downloads_key_.clear();
++    push_home();
++  }
+   if (const auto* tab = tabs_.find(id); tab && !is_internal_url(tab->url)) {
+     history_.add(tab->url, tab->title, now());
+   }
+@@ -405,7 +455,7 @@ void ShellController::on_load_failed(std::uint64_t id, const std::string& url,
+                                      const std::string& error) {
+   tabs_.set_loading(id, false);
+   if (tabs_.active_id() == id) {
+-    show_notice({"error", "Could not load the page", url + "\n" + error});
++    show_notice({"error", tr("تعذّر فتح الصفحة", "Could not load the page"), url + "\n" + error});
+   }
+   mark_dirty();
+ }
+@@ -453,13 +503,13 @@ void ShellController::on_script_message(std::uint64_t id, const std::string& tex
+   if (!msg.is_object()) {
+     return;
+   }
+-  const std::string type = msg.value("type", std::string());
++  const std::string type = text_of(msg, "type");
+   if (type == "focus_info") {
+     // Sent right before the {type:'focus', editable:true} report that
+     // on_text_input_focused() receives.
+     if (tabs_.active_id() == id) {
+       FocusedField field;
+-      field.type = msg.value("inputType", std::string());
++      field.type = text_of(msg, "inputType");
+       if (const auto it = msg.find("value"); it != msg.end() && it->is_string()) {
+         field.value = it->get<std::string>();
+       }
+@@ -467,21 +517,256 @@ void ShellController::on_script_message(std::uint64_t id, const std::string& tex
+     }
+     return;
+   }
++  if (type == "lumen") {
++    // Commands of the start page; the same message from a web page is ignored.
++    const auto* tab = tabs_.find(id);
++    if (tab && is_home_url(tab->url) && tabs_.active_id() == id) {
++      on_home_message(msg);
++    }
++    return;
++  }
+   if (type != "eme") {
+     return;
+   }
+-  const std::string origin = msg.value("origin", std::string());
+-  const std::string key_system = msg.value("keySystem", std::string());
++  const std::string origin = text_of(msg, "origin");
++  const std::string key_system = text_of(msg, "keySystem");
+   if (drm_.record_eme_request(origin, key_system)) {
+-    show_notice({"drm",
+-                 language() == core::Language::Ru ? "Защищённое видео не поддерживается"
+-                                                  : "Protected video is not supported",
+-                 std::string(core::DrmPolicy::notice_text(language()))});
++    // Many ordinary players only probe for DRM: a passing note, not a dialog.
++    show_toast(tr("الفيديو المحمي (DRM) غير مدعوم", "Protected (DRM) video is not supported"));
++  }
++}
++
++void ShellController::on_new_window(std::uint64_t id, const std::string& url, bool link_click) {
++  const auto* opener = tabs_.find(id);
++  // Only the page in front may open tabs, and only what the policy allows.
++  if (!opener || tabs_.active_id() != id ||
++      !lumen::allow_new_window(config_.lumen, opener->url, url, link_click)) {
++    return;
++  }
++  open_tab(url, true);
++}
++
++void ShellController::on_download(std::uint64_t id, const lumen::DownloadRequest& request) {
++  tabs_.set_loading(id, false);
++  mark_dirty();
++  if (!config_.downloads) {
++    return;
++  }
++  config_.downloads->start(request);
++  poll_left_ = 0.0f;
++  show_toast(std::string(tr("بدأ التحميل: ", "Downloading: ")) +
++             lumen::safe_file_name(request.suggested_name, request.url));
++  // A link that opened a tab just for the file leaves nothing to look at.
++  const auto it = entries_.find(id);
++  if (it != entries_.end() && !it->second.finished && tabs_.size() > 1) {
++    close_on_tick_ = id;  // not here: the engine is still inside this view's callback
++  }
++}
++
++// ---------------------------------------------------------------------------
++// Start page, zoom and small overlays
++
++const char* ShellController::tr(const char* ar, const char* en) const {
++  return config_.language == "ar" ? ar : en;
++}
++
++bool ShellController::is_home_url(const std::string& url) const {
++  return !config_.home_url.empty() && url.substr(0, url.find('#')) == config_.home_url;
++}
++
++bool ShellController::on_home() const {
++  const auto* tab = tabs_.active();
++  return tab && is_home_url(tab->url);
++}
++
++void ShellController::home_call(const std::string& call) {
++  if (auto* view = active_view(); view && on_home()) {
++    view->run_javascript("window.lumenHome&&lumenHome." + call);
+   }
+ }
+ 
+-void ShellController::on_new_window(std::uint64_t /*id*/, const std::string& url) {
+-  open_tab(url.empty() ? std::string("about:blank") : url, true);
++void ShellController::go_home() {
++  if (const auto id = tabs_.active_id(); id && !on_home()) {
++    load_in_tab_now(*id, config_.home_url);
++  }
++}
++
++void ShellController::push_home() {
++  json shortcuts = json::array();
++  for (const auto& s : config_.lumen.shortcuts) {
++    shortcuts.push_back(
++        {{"title", s.title}, {"subtitle", s.subtitle}, {"icon", s.icon}, {"url", s.url}, {"zoom", s.zoom}});
++  }
++  json favorites = json::array();
++  for (const auto& b : bookmarks_.list()) {
++    favorites.push_back({{"title", b.title.empty() ? b.url : b.title},
++                         {"url", b.url},
++                         {"host", core::UrlNormalizer::display_host(b.url)}});
++  }
++  json downloads = json::array();
++  if (config_.downloads) {
++    for (const auto& d : config_.downloads->items()) {
++      downloads.push_back({{"id", d.id},
++                           {"name", d.name},
++                           {"state", download_state_name(d.state)},
++                           {"percent", d.percent()},
++                           {"received", d.received},
++                           {"total", d.total}});
++    }
++  }
++  const json data = {{"language", config_.language},
++                     {"theme", config_.lumen.theme},
++                     {"shortcuts", std::move(shortcuts)},
++                     {"favorites", std::move(favorites)},
++                     {"downloads", std::move(downloads)},
++                     {"directory", config_.lumen.downloads_dir}};
++  // ASCII only: file and page names may hold bytes that are not valid UTF-8.
++  std::string text = data.dump(-1, ' ', true, json::error_handler_t::replace);
++  if (text == downloads_key_) {
++    return;
++  }
++  downloads_key_ = text;
++  home_call("render(" + text + ")");
++}
++
++void ShellController::on_home_message(const json& msg) {
++  const std::string action = text_of(msg, "action");
++  const std::string url = text_of(msg, "url");
++  if (action == "ready") {
++    downloads_key_.clear();
++    push_home();
++  } else if (action == "search") {
++    request_text_entry(OskTarget::Address);
++  } else if (action == "open" && !url.empty()) {
++    if (const auto id = tabs_.active_id()) {
++      const auto zoom = msg.find("zoom");
++      if (zoom != msg.end() && zoom->is_number() && zoom->get<float>() > 0.0f) {
++        ensure_entry(*id).zoom = std::clamp(zoom->get<float>(), 0.5f, 3.0f);
++      }
++      navigate(url);
++    }
++  } else if (action == "remove_favorite") {
++    bookmarks_.remove(url);
++    session_.save_bookmarks(bookmarks_);
++    push_home();
++  } else if (action == "clear_downloads" && config_.downloads) {
++    config_.downloads->clear_finished();
++    push_home();
++  } else if (action == "cancel_download" && config_.downloads) {
++    const auto id = msg.find("id");
++    if (id != msg.end() && id->is_number()) {
++      config_.downloads->cancel(static_cast<std::uint64_t>(id->get<double>()));
++    }
++    poll_left_ = 0.0f;
++  }
++}
++
++void ShellController::show_toast(std::string text) {
++  toast_ = std::move(text);
++  toast_left_ = kToastSeconds;
++  mark_dirty();
++}
++
++float ShellController::target_zoom(std::uint64_t id, const TabEntry& entry) const {
++  const auto* tab = tabs_.find(id);
++  if (!tab || is_home_url(tab->url)) {
++    return 1.0f;
++  }
++  return entry.zoom > 0.0f ? entry.zoom : config_.lumen.page_zoom;
++}
++
++float ShellController::zoom() const {
++  const auto id = tabs_.active_id();
++  const auto it = id ? entries_.find(*id) : entries_.end();
++  return it == entries_.end() ? 1.0f : target_zoom(*id, it->second);
++}
++
++void ShellController::change_zoom(float delta) {
++  const auto id = tabs_.active_id();
++  if (!id || on_home()) {
++    return;
++  }
++  auto& entry = ensure_entry(*id);
++  entry.zoom = delta == 0.0f
++                   ? 0.0f
++                   : std::clamp(std::round((target_zoom(*id, entry) + delta) * 20.0f) / 20.0f, 0.5f,
++                                3.0f);
++  show_toast(std::string(tr("التكبير ", "Zoom ")) +
++             std::to_string(static_cast<int>(std::lround(zoom() * 100.0f))) + "%");
++}
++
++// Every step lays the page out again, so a change takes a few steps rather
++// than one per frame.
++void ShellController::ease_zoom(float dt_seconds) {
++  zoom_step_left_ -= dt_seconds;
++  const auto id = tabs_.active_id();
++  if (!id || zoom_step_left_ > 0.0f) {
++    return;
++  }
++  auto it = entries_.find(*id);
++  if (it == entries_.end() || !it->second.view) {
++    return;
++  }
++  TabEntry& entry = it->second;
++  const float target = target_zoom(*id, entry);
++  if (entry.shown_zoom == target) {
++    return;
++  }
++  zoom_step_left_ = kZoomStepSeconds;
++  const float gap = target - entry.shown_zoom;
++  const bool jump = std::fabs(gap) < 0.02f || std::fabs(gap) > 0.2f;  // a new page: no easing
++  entry.shown_zoom = jump ? target : entry.shown_zoom + gap * 0.5f;
++  entry.view->set_zoom(entry.shown_zoom);
++}
++
++void ShellController::update_overlays(float dt_seconds) {
++  // Dirty when a phase ends: the chrome fades out, then its area is released.
++  const auto run = [&](float& left, float fade) {
++    if (left <= 0.0f) return;
++    const float before = left;
++    left = std::max(0.0f, left - dt_seconds);
++    if (left == 0.0f || (before > fade && left <= fade)) mark_dirty();
++  };
++  run(closing_left_, 0.0f);
++  run(peek_left_, kFadeSeconds);
++  run(toast_left_, kFadeSeconds);
++  run(ring_done_left_, kFadeSeconds);
++
++  poll_left_ -= dt_seconds;
++  if (!config_.downloads || poll_left_ > 0.0f) {
++    return;
++  }
++  poll_left_ = kPollSeconds;
++  std::size_t active = 0;
++  std::int64_t received = 0;
++  std::int64_t total = 0;
++  bool unknown = false;
++  bool failed = false;
++  for (const auto& d : config_.downloads->items()) {
++    failed = failed || d.state == lumen::DownloadState::Failed;
++    if (d.state != lumen::DownloadState::Queued && d.state != lumen::DownloadState::Running) continue;
++    ++active;
++    received += d.received;
++    total += d.total;
++    unknown = unknown || d.total <= 0;
++  }
++  const int percent =
++      active == 0 || unknown || total <= 0 ? -1 : static_cast<int>(received * 100 / total);
++  if (active == 0 && downloads_active_ > 0) {
++    if (failed) {
++      show_toast(tr("تعذّر إكمال أحد التحميلات", "A download failed"));
++    } else {
++      ring_done_left_ = kRingDoneSeconds;
++    }
++  }
++  if (active != downloads_active_ || percent != downloads_percent_) {
++    downloads_active_ = active;
++    downloads_percent_ = percent;
++    mark_dirty();
++  }
++  if (on_home()) {
++    push_home();
++  }
+ }
+ 
+ void ShellController::on_text_input_focused(std::uint64_t id, bool focused) {
+@@ -527,6 +812,11 @@ void ShellController::on_button(Button button, bool pressed) {
+       release_pointer_press();
+       return;
+     }
++    if (pressed && focus_ == Focus::Menu) {
++      menu_pointer_ = true;
++      chrome_.click(static_cast<int>(pointer_.position().x), static_cast<int>(pointer_.position().y));
++      return;
++    }
+     // On the page the pad's button is the mouse button: held, it drags.
+     if (pressed && focus_ == Focus::Page && mapper_.map(button, true, mode()) == Action::Click) {
+       press_at_pointer();
+@@ -574,7 +864,7 @@ void ShellController::on_mouse_move(float x, float y) {
+ 
+ void ShellController::on_touchpad(std::span<const core::TouchContact> contacts,
+                                   std::uint64_t now_ms) {
+-  if (text_request_ || focus_ != Focus::Page) {
++  if (text_request_ || (focus_ != Focus::Page && focus_ != Focus::Menu)) {
+     touchpad_.reset();
+     return;
+   }
+@@ -584,6 +874,8 @@ void ShellController::on_touchpad(std::span<const core::TouchContact> contacts,
+     const core::Vec2 p = pointer_.position();
+     pointer_.set_position({p.x + out.pointer.x, p.y + out.pointer.y});
+     pointer_moved_ = true;
++    menu_pointer_ = true;
++    home_dpad_ = false;
+     if (pointer_hidden_by_mouse_) {
+       pointer_hidden_by_mouse_ = false;
+       mark_dirty();
+@@ -593,11 +885,20 @@ void ShellController::on_touchpad(std::span<const core::TouchContact> contacts,
+   scroll_carry_.x += out.scroll.x;
+   scroll_carry_.y += out.scroll.y;
+   for (int i = 0; i < out.clicks; ++i) {
+-    click_at_pointer();
++    if (focus_ == Focus::Menu) {
++      chrome_.click(static_cast<int>(pointer_.position().x), static_cast<int>(pointer_.position().y));
++    } else {
++      click_at_pointer();
++    }
+   }
+ }
+ 
+ void ShellController::tick(float dt_seconds) {
++  if (close_on_tick_) {
++    const auto id = *close_on_tick_;
++    close_on_tick_.reset();
++    close_tab(id);
++  }
+   if (config_.text_input && text_request_) {
+     config_.text_input->poll();
+   }
+@@ -618,10 +919,12 @@ void ShellController::tick(float dt_seconds) {
+     }
+   }
+ 
+-  if (focus_ == Focus::Page) {
++  if (focus_ == Focus::Page || focus_ == Focus::Menu) {
+     const core::Vec2 delta = pointer_.update(sticks_[0], sticks_[1], dt_seconds);
+     if (delta.x != 0.0f || delta.y != 0.0f) {
+       pointer_moved_ = true;
++      menu_pointer_ = true;
++      home_dpad_ = false;
+       if (pointer_hidden_by_mouse_) {
+         pointer_hidden_by_mouse_ = false;
+         mark_dirty();
+@@ -631,7 +934,7 @@ void ShellController::tick(float dt_seconds) {
+     // its integer position changed: every move costs the WebProcess a hit
+     // test, which starves page animations on the console. The chrome is not
+     // re-rendered for it either (sync_chrome_pointer() below).
+-    if (pointer_moved_) {
++    if (pointer_moved_ && focus_ == Focus::Page) {
+       send_page_pointer_move();
+     }
+     const core::Vec2 s = core::PointerModel::scroll(sticks_[2], sticks_[3], dt_seconds);
+@@ -639,7 +942,7 @@ void ShellController::tick(float dt_seconds) {
+     scroll_carry_.y += s.y;
+     const int dx = static_cast<int>(scroll_carry_.x);
+     const int dy = static_cast<int>(scroll_carry_.y);
+-    if (dx != 0 || dy != 0) {
++    if (focus_ == Focus::Page && (dx != 0 || dy != 0)) {
+       scroll_carry_.x -= static_cast<float>(dx);
+       scroll_carry_.y -= static_cast<float>(dy);
+       scroll_active(dx, dy);
+@@ -654,6 +957,8 @@ void ShellController::tick(float dt_seconds) {
+   pointer_moved_ = false;
+ 
+   save_session_if_due(dt_seconds);
++  ease_zoom(dt_seconds);
++  update_overlays(dt_seconds);
+ 
+   if (dirty_) {
+     render_now();
+@@ -662,7 +967,11 @@ void ShellController::tick(float dt_seconds) {
+ }
+ 
+ bool ShellController::pointer_visible() const {
+-  if (focus_ != Focus::Page || pointer_hidden_by_mouse_ || page_cursor() == PageCursor::None) {
++  if (focus_ == Focus::Menu) {
++    return menu_pointer_ && !pointer_hidden_by_mouse_;
++  }
++  if (focus_ != Focus::Page || pointer_hidden_by_mouse_ || page_cursor() == PageCursor::None ||
++      (home_dpad_ && on_home())) {
+     return false;
+   }
+   return fullscreen_.state() != core::FullscreenController::State::ElementFullscreen ||
+@@ -711,9 +1020,7 @@ void ShellController::sync_chrome_pointer() {
+   }
+ }
+ 
+-int ShellController::content_top() const {
+-  return fullscreen_.chrome_visible() ? kChromeBandHeight : 0;
+-}
++int ShellController::content_top() const { return 0; }
+ 
+ core::Vec2 ShellController::to_view(core::Vec2 window_pos) const {
+   return {window_pos.x, window_pos.y - static_cast<float>(content_top())};
+@@ -801,6 +1108,26 @@ void ShellController::run_action(Action action) {
+ }
+ 
+ void ShellController::run_page_action(Action action) {
++  if (on_home()) {
++    const char* direction = action == Action::ScrollUp      ? "up"
++                            : action == Action::ScrollDown  ? "down"
++                            : action == Action::ScrollLeft  ? "left"
++                            : action == Action::ScrollRight ? "right"
++                                                            : nullptr;
++    if (direction) {
++      home_dpad_ = true;
++      home_call(std::string("move('") + direction + "')");
++      return;
++    }
++    if (action == Action::Click && home_dpad_) {
++      home_call("activate()");
++      return;
++    }
++    if (action == Action::Back) {
++      home_call("back()");
++      return;
++    }
++  }
+   auto* view = active_view();
+   const int page = static_cast<int>(
+       static_cast<float>(config_.height - content_top()) *
+@@ -812,6 +1139,8 @@ void ShellController::run_page_action(Action action) {
+         exit_fullscreen();
+       } else if (const auto* tab = tabs_.active(); tab && tab->can_go_back && view) {
+         view->go_back();
++      } else {
++        go_home();
+       }
+       break;
+     case Action::Forward:
+@@ -832,19 +1161,26 @@ void ShellController::run_page_action(Action action) {
+     case Action::FocusAddressBar: request_text_entry(OskTarget::Address); break;
+     case Action::OpenOsk: request_text_entry(OskTarget::Page); break;
+     case Action::PrevTab:
++      if (tabs_.size() < 2) break;
+       tabs_.prev();
+       after_tab_switch();
++      peek_left_ = kPeekSeconds;
+       break;
+     case Action::NextTab:
++      if (tabs_.size() < 2) break;
+       tabs_.next();
+       after_tab_switch();
++      peek_left_ = kPeekSeconds;
+       break;
+     case Action::NewTab: open_tab(config_.home_url, true); break;
+     case Action::CloseTab:
+       if (const auto id = tabs_.active_id()) close_tab(*id);
+       break;
+-    case Action::ToggleChrome:
++    case Action::ToggleChrome: open_menu(); break;
+     case Action::ToggleFullscreen: toggle_fullscreen(); break;
++    case Action::ZoomIn: change_zoom(0.1f); break;
++    case Action::ZoomOut: change_zoom(-0.1f); break;
++    case Action::ZoomReset: change_zoom(0.0f); break;
+     case Action::ExitFullscreen: exit_fullscreen(); break;
+     case Action::OpenMenu: open_menu(); break;
+     case Action::ToggleBookmark: toggle_bookmark(); break;
+@@ -879,20 +1215,36 @@ void ShellController::run_chrome_action(Action action) {
+ 
+ void ShellController::run_menu_action(Action action) {
+   switch (action) {
++    case Action::PrevTab:
++    case Action::NextTab:
++    case Action::CloseTab: {
++      run_page_action(action);
++      peek_left_ = 0.0f;
++      rebuild_menu_keeping(menu_selected_);
++      break;
++    }
+     case Action::NavigateUp:
++      menu_pointer_ = false;
+       if (!menu_items_.empty()) {
+         menu_selected_ = menu_selected_ == 0 ? menu_items_.size() - 1 : menu_selected_ - 1;
+         mark_dirty();
+       }
+       break;
+     case Action::NavigateDown:
++      menu_pointer_ = false;
+       if (!menu_items_.empty()) {
+         menu_selected_ = (menu_selected_ + 1) % menu_items_.size();
+         mark_dirty();
+       }
+       break;
+-    case Action::Activate: activate_menu_item(menu_selected_); break;
+-    case Action::NavigateLeft:
++    case Action::Activate:
++      if (menu_pointer_) {
++        chrome_.click(static_cast<int>(pointer_.position().x),
++                      static_cast<int>(pointer_.position().y));
++      } else {
++        activate_menu_item(menu_selected_);
++      }
++      break;
+     case Action::ToggleChrome:
+       if (menu_section_ != MenuSection::Main) {
+         show_menu_section(MenuSection::Main);
+@@ -966,15 +1318,15 @@ void ShellController::request_text_entry(OskTarget target) {
+   if (target == OskTarget::Address) {
+     const auto* tab = tabs_.active();
+     request.kind = TextInputKind::Url;
+-    request.title = ru ? "Адрес или поиск" : "Address or search";
+-    request.initial = tab ? tab->url : std::string();
++    request.title = ru ? "Адрес или поиск" : tr("ابحث أو اكتب عنواناً", "Address or search");
++    request.initial = tab && !is_internal_url(tab->url) ? tab->url : std::string();
+   } else {
+     // A known field value is pre-filled and replaced on commit; without one
+     // (no focus report, contenteditable, password) the text is inserted at
+     // the caret, as typed.
+     request.kind = focused_field_ ? text_input_kind_from_type(focused_field_->type)
+                                   : TextInputKind::Text;
+-    request.title = ru ? "Ввод текста" : "Enter text";
++    request.title = ru ? "Ввод текста" : tr("إدخال نص", "Enter text");
+     if (focused_field_ && focused_field_->value) {
+       request.initial = *focused_field_->value;
+       replace = true;
+@@ -1075,6 +1427,9 @@ void ShellController::commit_osk() {
+ 
+ void ShellController::open_menu() {
+   menu_open_ = true;
++  menu_pointer_ = false;
++  closing_left_ = 0.0f;
++  peek_left_ = 0.0f;
+   set_focus(Focus::Menu);
+   show_menu_section(MenuSection::Main);
+ }
+@@ -1085,6 +1440,7 @@ void ShellController::close_menu() {
+   }
+   menu_open_ = false;
+   menu_items_.clear();
++  closing_left_ = kPanelCloseSeconds;
+   if (focus_ == Focus::Menu) {
+     set_focus(Focus::Page);
+   }
+@@ -1104,57 +1460,45 @@ void ShellController::show_menu_section(MenuSection section) {
+   switch (section) {
+     case MenuSection::Main: {
+       const auto* tab = tabs_.active();
+-      const bool bookmarked = tab && bookmarks_.contains(tab->url);
+-      menu_items_.push_back({"Bookmarks", "", [this] { show_menu_section(MenuSection::Bookmarks); }});
+-      menu_items_.push_back({"History", "", [this] { show_menu_section(MenuSection::History); }});
+-      menu_items_.push_back({bookmarked ? "Remove bookmark" : "Add bookmark", "", [this] {
+-                               toggle_bookmark();
+-                               close_menu();
+-                             }});
+-      menu_items_.push_back({"New tab", "", [this] {
+-                               close_menu();
+-                               open_tab(config_.home_url, true);
+-                             }});
+-      menu_items_.push_back({"Close tab", "", [this] {
+-                               close_menu();
+-                               if (const auto id = tabs_.active_id()) close_tab(*id);
+-                             }});
+-      menu_items_.push_back({"Forward", "", [this] {
+-                               close_menu();
+-                               if (auto* view = active_view()) view->go_forward();
+-                             }});
+-      menu_items_.push_back({"Reload", "", [this] {
+-                               close_menu();
+-                               if (auto* view = active_view()) view->reload();
+-                             }});
+-      if (config_.addons_backend) {
+-        // One coherent entry per add-on; each opens its own section.
+-        menu_items_.push_back(
+-            {"Ad blocker", "", [this] { show_menu_section(MenuSection::Adblock); }});
+-        menu_items_.push_back(
+-            {"SponsorBlock", "", [this] { show_menu_section(MenuSection::SponsorBlock); }});
+-      }
+-      if (config_.on_natural_scroll_changed) {
+-        menu_items_.push_back(
+-            {std::string("Natural scrolling: ") + (touchpad_.natural_scroll() ? "On" : "Off"), "",
+-             [this] {
+-               const bool v = !touchpad_.natural_scroll();
+-               touchpad_.set_natural_scroll(v);
+-               config_.on_natural_scroll_changed(v);
+-               rebuild_menu_keeping(menu_selected_);
+-             }});
++      const bool page = tab && !is_internal_url(tab->url);
++      const auto add = [this](const char* icon, std::string label, std::function<void()> run) {
++        menu_items_.push_back({std::move(label), "", std::move(run), icon});
++      };
++      add("search", tr("بحث أو عنوان", "Search or address"),
++          [this] { request_text_entry(OskTarget::Address); });
++      add("home", tr("الرئيسية", "Home"), [this] {
++        close_menu();
++        go_home();
++      });
++      add("plus", tr("تبويب جديد", "New tab"), [this] {
++        close_menu();
++        open_tab(config_.home_url, true);
++      });
++      if (page) {
++        const bool saved = bookmarks_.contains(tab->url);
++        add(saved ? "star-on" : "star",
++            saved ? tr("إزالة من المفضلة", "Remove favorite") : tr("إضافة للمفضلة", "Add favorite"),
++            [this] {
++              toggle_bookmark();
++              rebuild_menu_keeping(menu_selected_);
++            });
++        add("reload", tr("تحديث الصفحة", "Reload"), [this] {
++          close_menu();
++          if (auto* view = active_view()) view->reload();
++        });
+       }
+-      if (!config_.diagnostics_url.empty()) {
+-        menu_items_.push_back({"Diagnostics", "", [this] {
+-                                 close_menu();
+-                                 open_tab(config_.diagnostics_url, true);
+-                               }});
++      add("clock", tr("السجل", "History"), [this] { show_menu_section(MenuSection::History); });
++      if (config_.addons_backend) {
++        add("shield",
++            std::string(tr("حجب الإعلانات: ", "Ad blocker: ")) +
++                (addons_.adblock.enabled ? tr("مفعّل", "On") : tr("متوقف", "Off")),
++            [this] {
++              addons_.adblock.enabled = !addons_.adblock.enabled;
++              apply_addons();
++              persist_addons();
++              rebuild_menu_keeping(menu_selected_);
++            });
+       }
+-      // No "Quit" item: the native title's programmatic exit does not return
+-      // to the home screen (black screen), so the user closes the app via the
+-      // PS button / system "Close". The session is persisted continuously
+-      // (save_session_if_due on tick, bookmarks on change), so a system close
+-      // restores the open tabs, history and bookmarks next launch.
+       break;
+     }
+     case MenuSection::Bookmarks:
+@@ -1162,7 +1506,7 @@ void ShellController::show_menu_section(MenuSection section) {
+         menu_items_.push_back({b.title.empty() ? b.url : b.title, b.url, load_url(b.url)});
+       }
+       if (menu_items_.empty()) {
+-        menu_items_.push_back({"No bookmarks yet", "", [] {}});
++        menu_items_.push_back({tr("لا توجد مواقع محفوظة", "No favorites yet"), "", [] {}});
+       }
+       break;
+     case MenuSection::History:
+@@ -1170,7 +1514,7 @@ void ShellController::show_menu_section(MenuSection section) {
+         menu_items_.push_back({h.title.empty() ? h.url : h.title, h.url, load_url(h.url)});
+       }
+       if (menu_items_.empty()) {
+-        menu_items_.push_back({"History is empty", "", [] {}});
++        menu_items_.push_back({tr("السجل فارغ", "History is empty"), "", [] {}});
+       }
+       break;
+     case MenuSection::Adblock:
+@@ -1459,6 +1803,8 @@ void ShellController::on_chrome_event(const json& event) {
+     if (osk_open_) commit_osk();
+   } else if (type == "osk_cancel") {
+     close_osk();
++  } else if (type == "address_edit") {
++    request_text_entry(OskTarget::Address);
+   } else if (type == "address_focus") {
+     if (focus_ == Focus::Page) set_focus(Focus::Chrome);
+   } else if (type == "address_blur") {
+@@ -1478,13 +1824,22 @@ std::vector<ShellController::Rect> ShellController::chrome_rects() const {
+   // chrome.css is laid out in rem, 16 px at 1920 wide.
+   const float rem = static_cast<float>(config_.width) / 120.0f;
+   std::vector<Rect> rects;
+-  if (menu_open_ || notice_) {
++  if (menu_open_ || notice_ || closing_left_ > 0.0f) {
+     // The menu panel and the notice backdrop: compose the whole window.
+     rects.push_back({0, 0, config_.width, config_.height});
+     return rects;
+   }
+-  if (fullscreen_.chrome_visible()) {
+-    rects.push_back({0, 0, config_.width, kChromeBandHeight});
++  const auto px = [rem](float v) { return static_cast<int>(v * rem); };
++  if (peek_left_ > 0.0f) {
++    rects.push_back({0, 0, config_.width, px(8.0f)});
++  } else if (const auto* tab = tabs_.active(); tab && tab->loading) {
++    rects.push_back({0, 0, config_.width, px(0.5f)});  // the loading line
++  }
++  if (toast_left_ > 0.0f) {
++    rects.push_back({config_.width / 2 - px(30.0f), config_.height - px(9.0f), px(60.0f), px(9.0f)});
++  }
++  if (ring_visible()) {
++    rects.push_back({config_.width - px(8.0f), config_.height - px(8.0f), px(8.0f), px(8.0f)});
+   }
+   if (osk_open_) {
+     // .osk: at most 45vh tall plus a 3rem shadow above it.
+@@ -1515,12 +1870,20 @@ json ShellController::chrome_state() const {
+ 
+   const auto* tab = tabs_.active();
+   const bool editing_address = osk_open_ && osk_target_ == OskTarget::Address;
+-  state["address"] = {{"text", editing_address ? osk_.text() : (tab ? tab->url : "")},
++  state["address"] = {{"text", editing_address ? osk_.text() : (tab && !is_internal_url(tab->url) ? tab->url : "")},
+                       {"editing", editing_address || focus_ == Focus::Chrome}};
+   state["nav"] = {{"back", tab && tab->can_go_back},
+                   {"fwd", tab && tab->can_go_forward},
+                   {"loading", tab && tab->loading}};
+-  state["chrome_visible"] = fullscreen_.chrome_visible();
++  state["chrome_visible"] = menu_open_;
++  state["lumen"] = {{"language", config_.language},
++                    {"theme", config_.lumen.theme},
++                    {"peek", peek_left_ > kFadeSeconds},
++                    {"toast", toast_left_ > kFadeSeconds ? toast_ : std::string()},
++                    {"ring",
++                     {{"visible", downloads_active_ > 0 || ring_done_left_ > kFadeSeconds},
++                      {"done", downloads_active_ == 0},
++                      {"percent", downloads_percent_}}}};
+   state["fullscreen_state"] = fullscreen_name(fullscreen_.state());
+   const int top = content_top();
+   state["content"] = {{"x", 0}, {"y", top}, {"width", config_.width},
+@@ -1570,6 +1933,7 @@ json ShellController::chrome_state() const {
+   for (std::size_t i = 0; i < menu_items_.size(); ++i) {
+     items.push_back({{"label", menu_items_[i].label},
+                      {"url", menu_items_[i].url},
++                     {"icon", menu_items_[i].icon},
+                      {"selected", i == menu_selected_}});
+   }
+   const char* section = menu_section_ == MenuSection::Main        ? "main"
+diff --git a/tests/core/test_gamepad_mapper.cpp b/tests/core/test_gamepad_mapper.cpp
+index 799dd35..cf0cf0c 100644
+--- a/tests/core/test_gamepad_mapper.cpp
++++ b/tests/core/test_gamepad_mapper.cpp
+@@ -26,20 +26,20 @@ TEST_SUITE("gamepad_mapper") {
+     check_layout(Mode::Page, {
+                                  {Button::Cross, Action::Click},
+                                  {Button::Circle, Action::Back},
+-                                 {Button::Triangle, Action::FocusAddressBar},
++                                 {Button::Triangle, Action::OpenMenu},
+                                  {Button::Square, Action::OpenOsk},
+                                  {Button::L1, Action::PrevTab},
+                                  {Button::R1, Action::NextTab},
+-                                 {Button::L2, Action::PageUp},
+-                                 {Button::R2, Action::PageDown},
++                                 {Button::L2, Action::ZoomOut},
++                                 {Button::R2, Action::ZoomIn},
+                                  {Button::Up, Action::ScrollUp},
+                                  {Button::Down, Action::ScrollDown},
+                                  {Button::Left, Action::ScrollLeft},
+                                  {Button::Right, Action::ScrollRight},
+                                  {Button::Options, Action::OpenMenu},
+                                  {Button::Share, Action::Reload},
+-                                 {Button::L3, Action::ToggleChrome},
+-                                 {Button::R3, Action::ToggleFullscreen},
++                                 {Button::L3, Action::None},
++                                 {Button::R3, Action::ZoomReset},
+                                  {Button::Touchpad, Action::Click},
+                                  {Button::PS, Action::None},
+                              });
+@@ -53,14 +53,14 @@ TEST_SUITE("gamepad_mapper") {
+                                    {Button::Right, Action::NavigateRight},
+                                    {Button::Cross, Action::Activate},
+                                    {Button::Circle, Action::ToggleChrome},
+-                                   {Button::Triangle, Action::FocusAddressBar},
++                                   {Button::Triangle, Action::OpenMenu},
+                                    {Button::Square, Action::CloseTab},
+                                    {Button::L1, Action::PrevTab},
+                                    {Button::R1, Action::NextTab},
+                                    {Button::Options, Action::OpenMenu},
+                                    {Button::Share, Action::Reload},
+                                    {Button::Touchpad, Action::NewTab},
+-                                   {Button::R3, Action::ToggleFullscreen},
++                                   {Button::R3, Action::None},
+                                    {Button::L2, Action::None},
+                                    {Button::PS, Action::None},
+                                });

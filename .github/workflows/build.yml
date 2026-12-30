@@ -1,0 +1,89 @@
+# Builds the console files on GitHub: push, wait, download "Lumen-title".
+# WebKit may not finish inside one job's time limit, so it gets two: the first
+# fills the compiler cache, the second continues from it and packages.
+name: build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: build
+  cancel-in-progress: true
+env:
+  CCACHE_MAXSIZE: 6G
+  CCACHE_BASEDIR: ${{ github.workspace }}
+  CCACHE_NOHASHDIR: "true"
+  CCACHE_COMPILERCHECK: content
+  CCACHE_COMPILERTYPE: clang
+  CCACHE_SLOPPINESS: pch_defines,time_macros,include_file_mtime,include_file_ctime
+  CCACHE_PCH_EXTSUM: "true"
+  WEBKIT_CMAKE_ARGS: -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+  JOBS: "4"
+  PACKAGES: >-
+    clang-18 lld-18 llvm-18 cmake ninja-build ruby perl python3 gperf unifdef pkg-config autoconf automake
+    libtool bison flex wget unzip python3-pyelftools python3-venv curl ccache zip file zlib1g-dev imagemagick
+    librsvg2-bin nasm meson libcurl4-openssl-dev libavformat-dev libavcodec-dev
+jobs:
+  webkit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Packages
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ${PACKAGES}
+      - name: Unit tests
+        run: cmake -S . -B build && cmake --build build --target check
+      - run: scripts/install-sdk.sh
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/ccache
+          key: ccache-${{ github.run_id }}-1
+          restore-keys: ccache-
+      - name: WebKit
+        # Out of time is fine: the next job continues.
+        run: LUMEN_STAGE=webkit timeout 290m scripts/build-ps5.sh || [[ $? == 124 ]]
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: ~/.cache/ccache
+          key: ccache-${{ github.run_id }}-1
+  package:
+    needs: webkit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Packages
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ${PACKAGES}
+          scripts/prepare.sh
+      - run: scripts/install-sdk.sh
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/ccache
+          key: ccache-${{ github.run_id }}-2
+          restore-keys: |
+            ccache-${{ github.run_id }}-
+            ccache-
+      - name: Build and package
+        run: scripts/build-ps5.sh
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: ~/.cache/ccache
+          key: ccache-${{ github.run_id }}-2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lumen-title
+          path: dist/Lumen-title.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lumen-websrv
+          path: dist/Lumen-websrv.zip

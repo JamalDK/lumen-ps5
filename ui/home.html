@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Lumen</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="home.css">
+</head>
+<body>
+<main id="view-home" class="view enter">
+  <button id="search" class="search focusable"></button>
+  <div id="cards" class="cards"></div>
+</main>
+<main id="view-list" class="view list-view" hidden>
+  <header><h1 id="list-title"></h1><button id="list-clear" class="pill focusable" hidden></button></header>
+  <p id="list-empty" class="empty" hidden></p>
+  <div id="list" class="list"></div>
+</main>
+<script src="shared.js"></script>
+<script src="home.js"></script>
+</body>
+</html>

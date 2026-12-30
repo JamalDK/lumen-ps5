@@ -1,0 +1,47 @@
+{
+  "language": "ar",
+  "width": 1920,
+  "height": 1080,
+  "page_zoom": 1.25,
+
+  "theme": {
+    "background": "#0B0F19",
+    "accent": "#38BDF8",
+    "accent2": "#10B981",
+    "text": "#F1F5F9",
+    "text_dim": "#94A3B8",
+    "glass_opacity": 0.07,
+    "glow": true,
+    "animations": true
+  },
+
+  "search_url": "https://duckduckgo.com/?q={}",
+
+  "shortcuts": [
+    { "title": "يوتيوب",       "subtitle": "بدون إعلانات",        "icon": "play",     "url": "https://www.youtube.com/", "zoom": 1.5 },
+    { "title": "تحميلات",      "subtitle": "الملفات المحفوظة",    "icon": "download", "url": "lumen:downloads" },
+    { "title": "المفضلة",      "subtitle": "المواقع المحفوظة",    "icon": "star",     "url": "lumen:favorites" },
+    { "title": "موقع مخصص",    "subtitle": "عدّله من config.json", "icon": "globe",    "url": "https://www.wikipedia.org/" }
+  ],
+
+  "adblock": {
+    "enabled": true,
+    "lists": "mini",
+    "block_popups": true,
+    "remove_floating": true,
+    "popup_allow": ["accounts.google.com", "appleid.apple.com", "login.microsoftonline.com"],
+    "block_domains": ["ads.example.com", "tracker.example.net"],
+    "hide_selectors": [".example-ad-banner"],
+    "allow_sites": []
+  },
+
+  "youtube": {
+    "auto_fullscreen": true,
+    "skip_sponsors": true
+  },
+
+  "downloads": {
+    "directory": "/data/downloads",
+    "extensions": ["zip", "7z", "rar", "tar", "gz", "xz", "iso", "pkg", "elf", "bin", "pdf", "epub", "apk", "exe", "mp3", "flac", "mp4", "mkv", "avi", "mov", "webm", "srt"]
+  }
+}
