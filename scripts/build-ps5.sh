@@ -28,6 +28,10 @@ cmake -S . -B build-ps5 -DCMAKE_TOOLCHAIN_FILE="${PS5_PAYLOAD_SDK}/toolchain/pro
     -DPROSPEROWEB_FRONTEND=ps5 -DPROSPEROWEB_BUILD_TESTS=OFF -DCMAKE_BUILD_TYPE=Release
 cmake --build build-ps5 -j "${JOBS}" --target prosperoweb prosperoweb_native prosperoweb_broker
 
+# A payload whose start-up code does not know the firmware never starts.
+llvm-objdump-18 -d build-ps5/src/frontend/ps5/prosperoweb-broker.elf > build-ps5/broker.s
+grep -q 0x14420000 build-ps5/broker.s || { log "error: no firmware 14.42 support; run scripts/install-sdk.sh"; exit 1; }
+
 log "4/5 package"
 scripts/ps5/package.sh
 mkdir -p build-dist/assets
