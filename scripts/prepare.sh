@@ -29,6 +29,7 @@ want="$(cat "${ROOT}"/patches/*.patch "${ROOT}/scripts/prepare.sh" | sha256sum |
 if [[ "$(cat "${STAMP}" 2>/dev/null || true)" != "${want}" ]]; then
     # Tracked files only: the WebKit checkout and build output are untracked.
     git -C "${ENGINE}" checkout -q -f -- .
+    git -C "${ENGINE}" clean -fdq -- webkit-port/patches  # files a patch added
     for p in "${ROOT}"/patches/*.patch; do
         log "applying $(basename "${p}")"
         git -C "${ENGINE}" apply --whitespace=nowarn "${p}"
