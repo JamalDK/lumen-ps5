@@ -18,6 +18,10 @@
 
   function clean(r) {
     if (!r || typeof r !== 'object') return;
+    // The real length of the current video, to tell it from an ad's clip.
+    if (r.streamingData && r.videoDetails && Number(r.videoDetails.lengthSeconds)) {
+      window.__lumenLength = Number(r.videoDetails.lengthSeconds);
+    }
     FIELDS.forEach(function (f) { if (f in r) delete r[f]; });
     var notes = r.auxiliaryUi && r.auxiliaryUi.messageRenderers;
     if (notes && notes.enforcementMessageViewModel) delete notes.enforcementMessageViewModel;
@@ -97,11 +101,22 @@
       video.muted = true;
       var skip = p.querySelector('.ytp-skip-ad-button, .ytp-ad-skip-button-modern, .ytp-ad-skip-button');
       if (skip) skip.click();
-      if (isFinite(video.duration) && video.duration > 0 && video.currentTime < video.duration - 0.2) {
+      // The ad class can outlive the ad while the player swaps the video in, and
+      // an ad stitched into the stream has the video's own length: skipping to
+      // the end is only for a clip that is surely an ad.
+      if (!adClip(video)) return;
+      if (video.currentTime < video.duration - 0.2) {
         video.currentTime = video.duration - 0.1;
       }
       if (video.playbackRate < 16) video.playbackRate = 16;
     } catch (e) {}
+  }
+
+  function adClip(video) {
+    var details = (window.ytInitialPlayerResponse || {}).videoDetails || {};
+    var length = window.__lumenLength || Number(details.lengthSeconds) || 0;
+    return isFinite(video.duration) && video.duration > 0 && video.duration < 190 &&
+        !(length && Math.abs(video.duration - length) < 3);
   }
 
   // adblock.js may mute first; the player's own state knows what was wanted.

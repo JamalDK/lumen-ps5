@@ -62,7 +62,7 @@
       'html,body{overflow:hidden!important;background:#000!important}' +
       'ytd-masthead,#masthead-container,#guide,tp-yt-app-drawer,ytd-mini-guide-renderer,#secondary,#below,#comments,' +
       'ytd-comments,ytd-miniplayer,#chat-container,#panels-full-bleed-container,#cinematics-container,#cinematics,' +
-      '.ytp-size-button,.ytp-miniplayer-button{display:none!important}' +
+      '#watch-page-skeleton,.ytp-size-button,.ytp-miniplayer-button{display:none!important}' +
       '#movie_player{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;' +
       'z-index:2000!important;border-radius:0!important}' +  // under the cookie question
       '#movie_player .html5-video-container{width:100%!important;height:100%!important}' +

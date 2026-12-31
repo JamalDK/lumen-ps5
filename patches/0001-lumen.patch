@@ -116,6 +116,24 @@ index 8790ce5..89984f5 100755
                  cwd: "${INSTALL_DIR}",
                  args: []
              };
+diff --git a/src/addons/adblock.js b/src/addons/adblock.js
+index 7094c7a..bb88126 100644
+--- a/src/addons/adblock.js
++++ b/src/addons/adblock.js
+@@ -128,7 +128,12 @@
+       if (document.querySelector('.ad-showing, .ad-interrupting')) {
+         var v = document.querySelector('video');
+         if (v) {
+-          if (isFinite(v.duration) && v.duration > 0) { v.currentTime = v.duration; }
++          // Only an ad's own clip: when the player swaps the video in, the ad
++          // class can outlive the ad for a moment, and this would skip the video.
++          var info = window.ytInitialPlayerResponse && window.ytInitialPlayerResponse.videoDetails;
++          var length = window.__lumenLength || (info && Number(info.lengthSeconds)) || 0;
++          if (isFinite(v.duration) && v.duration > 0 && v.duration < 190 &&
++              !(length && Math.abs(v.duration - length) < 3)) { v.currentTime = v.duration; }
+           v.muted = true;
+         }
+       }
 diff --git a/src/core/gamepad_mapper.cpp b/src/core/gamepad_mapper.cpp
 index 55c3743..dbe9f3c 100644
 --- a/src/core/gamepad_mapper.cpp
