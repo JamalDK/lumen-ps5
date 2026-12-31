@@ -2510,30 +2510,38 @@ index 799dd35..cf0cf0c 100644
                                     {Button::L2, Action::None},
                                     {Button::PS, Action::None},
                                 });
-diff --git a/webkit-port/patches/0025-webcore-skia-fallback-by-name.patch b/webkit-port/patches/0025-webcore-skia-fallback-by-name.patch
-new file mode 100644
-index 0000000..0f7c058
---- /dev/null
-+++ b/webkit-port/patches/0025-webcore-skia-fallback-by-name.patch
-@@ -0,0 +1,39 @@
-+Subject: WebCore: per-character font fallback by family name on the PS5 build
+diff --git a/webkit-port/patches/0015-webcore-skia-last-resort-font.patch b/webkit-port/patches/0015-webcore-skia-last-resort-font.patch
+index e14264e..0ba32ed 100644
+--- a/webkit-port/patches/0015-webcore-skia-last-resort-font.patch
++++ b/webkit-port/patches/0015-webcore-skia-last-resort-font.patch
+@@ -12,14 +12,19 @@ Try "DejaVu Sans" by name, then a typeface reserved at the first call
+ $FONTCONFIG_PATH/DejaVuSans.ttf directly; a glyphless last-resort font
+ at size 0 gets the smallest non-zero size so it can never be the empty
+ key.
 +
-+SkiaSystemFallbackFontCache found no font for Arabic on the console, so text
-+in a web font without Arabic was drawn as boxes. When it has no font with the
-+character, try the packaged families by name.
-+diff --git a/Source/WebCore/platform/graphics/skia/FontCacheSkia.cpp b/Source/WebCore/platform/graphics/skia/FontCacheSkia.cpp
-+index 1b4f44e..249b705 100644
-+--- a/Source/WebCore/platform/graphics/skia/FontCacheSkia.cpp
-++++ b/Source/WebCore/platform/graphics/skia/FontCacheSkia.cpp
-+@@ -30,6 +30,7 @@
-+ #include "FontCustomPlatformData.h"
-+ #include "FontDescription.h"
-+ #include "StyleFontSizeFunctions.h"
++Also: SkiaSystemFallbackFontCache found no font for Arabic on the console, so
++text in a web font without Arabic was drawn as boxes. When it has no font
++with the character, try the packaged families by name.
+ diff --git a/Source/WebCore/platform/graphics/skia/FontCacheSkia.cpp b/Source/WebCore/platform/graphics/skia/FontCacheSkia.cpp
+-index 74cfeb60a..1b4f44ef4 100644
++index 74cfeb6..249b705 100644
+ --- a/Source/WebCore/platform/graphics/skia/FontCacheSkia.cpp
+ +++ b/Source/WebCore/platform/graphics/skia/FontCacheSkia.cpp
+-@@ -30,7 +30,11 @@
++@@ -30,7 +30,12 @@
+  #include "FontCustomPlatformData.h"
+  #include "FontDescription.h"
+  #include "StyleFontSizeFunctions.h"
 ++#include <array>
-+ #include <cstdlib>
-+ #include <limits>
-+ #include <wtf/Assertions.h>
-+@@ -146,6 +147,21 @@ RefPtr<Font> FontCache::systemFallbackForCharacterCluster(const FontDescription&
+ +#include <cstdlib>
+ +#include <limits>
+  #include <wtf/Assertions.h>
+@@ -28,7 +33,29 @@ index 74cfeb60a..1b4f44ef4 100644
+  #include <wtf/text/CString.h>
+  #include <wtf/text/CharacterProperties.h>
+  #include <wtf/unicode/CharacterNames.h>
+-@@ -184,18 +188,46 @@ Ref<Font> FontCache::lastResortFallbackFont(const FontDescription& fontDescripti
++@@ -142,6 +147,21 @@ RefPtr<Font> FontCache::systemFallbackForCharacterCluster(const FontDescription&
 +     auto typeface = fontManager().matchFamilyStyleCharacter(nullptr, { }, bcp47.mutableSpan().data(), bcp47.size(), baseCharacter);
 + #else
 +     auto typeface = m_skiaSystemFallbackFontCache.fontForCharacterCluster(isEmoji ? "und-Zsye"_s : description.usedLocale(), stringView);
@@ -2555,3 +2563,7 @@ index 0000000..0f7c058
 + #endif
 +     if (!typeface)
 +         return nullptr;
++@@ -184,18 +204,46 @@ Ref<Font> FontCache::lastResortFallbackFont(const FontDescription& fontDescripti
+  #else
+      const auto defaultFontName = "serif"_s;
+  #endif
