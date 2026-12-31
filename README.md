@@ -85,6 +85,7 @@ cmake --build build --target eboot      # dist/
 - `adblock.lists`: القيمة `mini` للقائمة المصغّرة السريعة، و`full` لـ EasyList وEasyPrivacy وقوائم uBlock (حتى 20000 قاعدة).
 - `adblock.block_domains`، `hide_selectors`: قواعدك. `allow_sites`: مواقع بلا حجب. `popup_allow`: نطاقات يُسمح لها بـ `window.open`.
 - `youtube.skip_sponsors`: يتخطى المقاطع الدعائية التي يقدّمها صاحب الفيديو عبر SponsorBlock. يرسل معرّف الفيديو إلى `sponsor.ajay.app`. عيّنه `false` لإيقافه.
+- `performance.light_pages`: يزيل الظلال والتمويه والحركات من المواقع لتسريعها. عيّنه `false` لإظهارها.
 - `theme`: الألوان بصيغة `#RRGGBB`. عيّن `glow` أو `animations` إلى `false` لتخفيف الرسم.
 - `width`/`height`: دقة الرسم. اتركها 1920×1080، فالمحرك يرسم بالمعالج.
 

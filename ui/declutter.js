@@ -5,6 +5,23 @@
 (function () {
   'use strict';
   var cfg = window.__LUMEN || {};
+
+  // The console paints in software: shadows, blurs and fades on every page
+  // cost more than its text and pictures. 1 ms, not 0: pages wait for
+  // "transitionend". performance.light_pages false in config.json keeps them.
+  if (cfg.lightPages !== false && /^https?:$/.test(location.protocol)) {
+    var light = document.createElement('style');
+    light.textContent = '*,*::before,*::after{box-shadow:none!important;text-shadow:none!important;' +
+      '-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transition-duration:1ms!important;' +
+      'transition-delay:0s!important;scroll-behavior:auto!important}';
+    var place = function () {
+      var root = document.head || document.documentElement;
+      if (root) root.appendChild(light);
+      return !!root;
+    };
+    if (!place()) document.addEventListener('readystatechange', place, { once: true });
+  }
+
   if (!cfg.removeFloating || !/^https?:$/.test(location.protocol)) return;
   if (window.__PROSPEROWEB_AB && !window.__PROSPEROWEB_AB.enabled) return;  // blocker switched off
   var host = location.hostname;
@@ -32,7 +49,7 @@
     if (!document.body) return;
     var nodes = document.querySelectorAll(CANDIDATES);
     var hidden = 0;
-    for (var i = 0; i < nodes.length && i < 1500; i++) {
+    for (var i = 0; i < nodes.length && i < 600; i++) {
       var node = nodes[i];
       if (node.__lumen || !looksLikeAd(node)) continue;
       var position = getComputedStyle(node).position;
@@ -52,7 +69,7 @@
   function queue() {
     if (queued) return;
     queued = true;
-    setTimeout(sweep, 400);
+    setTimeout(sweep, 1500);
   }
 
   document.addEventListener('DOMContentLoaded', function () {

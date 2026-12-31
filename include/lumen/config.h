@@ -32,6 +32,7 @@ struct Config {
   std::vector<std::string> hide_selectors;  // CSS selectors hidden everywhere
   std::vector<std::string> allow_sites;     // sites where ads are not blocked
 
+  bool light_pages = true;  // no shadows, blurs or fades on web pages
   bool youtube_auto_fullscreen = true;
   bool youtube_skip_sponsors = true;  // SponsorBlock: paid segments inside videos
 

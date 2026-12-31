@@ -1398,7 +1398,7 @@ index 8e29900..60f76d3 100644
    std::vector<MenuItem> menu_items_;
    std::size_t menu_selected_ = 0;
 diff --git a/src/shell/shell_controller.cpp b/src/shell/shell_controller.cpp
-index 044076a..e81f05a 100644
+index 044076a..ffe1172 100644
 --- a/src/shell/shell_controller.cpp
 +++ b/src/shell/shell_controller.cpp
 @@ -6,6 +6,7 @@
@@ -1414,13 +1414,13 @@ index 044076a..e81f05a 100644
  }
  
 +// Timings match the CSS transitions in ui/chrome/chrome.css.
-+constexpr float kPanelCloseSeconds = 0.26f;
++constexpr float kPanelCloseSeconds = 0.05f;
 +constexpr float kPeekSeconds = 1.4f;
 +constexpr float kToastSeconds = 2.6f;
-+constexpr float kFadeSeconds = 0.3f;
++constexpr float kFadeSeconds = 0.05f;
 +constexpr float kRingDoneSeconds = 3.0f;
 +constexpr float kPollSeconds = 0.25f;
-+constexpr float kZoomStepSeconds = 0.05f;
++constexpr float kZoomStepSeconds = 0.15f;
 +
 +constexpr const char* kDrmAr =
 +    "هذا الموقع يطلب تشغيل فيديو محمي (DRM). المتصفح لا يحتوي على وحدة فك الحماية، "
@@ -1564,7 +1564,7 @@ index 044076a..e81f05a 100644
        if (const auto it = msg.find("value"); it != msg.end() && it->is_string()) {
          field.value = it->get<std::string>();
        }
-@@ -467,21 +517,256 @@ void ShellController::on_script_message(std::uint64_t id, const std::string& tex
+@@ -467,21 +517,252 @@ void ShellController::on_script_message(std::uint64_t id, const std::string& tex
      }
      return;
    }
@@ -1590,9 +1590,11 @@ index 044076a..e81f05a 100644
 -                 std::string(core::DrmPolicy::notice_text(language()))});
 +    // Many ordinary players only probe for DRM: a passing note, not a dialog.
 +    show_toast(tr("الفيديو المحمي (DRM) غير مدعوم", "Protected (DRM) video is not supported"));
-+  }
-+}
-+
+   }
+ }
+ 
+-void ShellController::on_new_window(std::uint64_t /*id*/, const std::string& url) {
+-  open_tab(url.empty() ? std::string("about:blank") : url, true);
 +void ShellController::on_new_window(std::uint64_t id, const std::string& url, bool link_click) {
 +  const auto* opener = tabs_.find(id);
 +  // Only the page in front may open tabs, and only what the policy allows.
@@ -1639,11 +1641,9 @@ index 044076a..e81f05a 100644
 +void ShellController::home_call(const std::string& call) {
 +  if (auto* view = active_view(); view && on_home()) {
 +    view->run_javascript("window.lumenHome&&lumenHome." + call);
-   }
- }
- 
--void ShellController::on_new_window(std::uint64_t /*id*/, const std::string& url) {
--  open_tab(url.empty() ? std::string("about:blank") : url, true);
++  }
++}
++
 +void ShellController::go_home() {
 +  if (const auto id = tabs_.active_id(); id && !on_home()) {
 +    load_in_tab_now(*id, config_.home_url);
@@ -1754,28 +1754,24 @@ index 044076a..e81f05a 100644
 +             std::to_string(static_cast<int>(std::lround(zoom() * 100.0f))) + "%");
 +}
 +
-+// Every step lays the page out again, so a change takes a few steps rather
-+// than one per frame.
++// One step: every change lays the page out again, which is what costs time on
++// the console. Presses within kZoomStepSeconds share a layout.
 +void ShellController::ease_zoom(float dt_seconds) {
 +  zoom_step_left_ -= dt_seconds;
 +  const auto id = tabs_.active_id();
 +  if (!id || zoom_step_left_ > 0.0f) {
 +    return;
 +  }
-+  auto it = entries_.find(*id);
++  const auto it = entries_.find(*id);
 +  if (it == entries_.end() || !it->second.view) {
 +    return;
 +  }
-+  TabEntry& entry = it->second;
-+  const float target = target_zoom(*id, entry);
-+  if (entry.shown_zoom == target) {
-+    return;
++  const float target = target_zoom(*id, it->second);
++  if (it->second.shown_zoom != target) {
++    zoom_step_left_ = kZoomStepSeconds;
++    it->second.shown_zoom = target;
++    it->second.view->set_zoom(target);
 +  }
-+  zoom_step_left_ = kZoomStepSeconds;
-+  const float gap = target - entry.shown_zoom;
-+  const bool jump = std::fabs(gap) < 0.02f || std::fabs(gap) > 0.2f;  // a new page: no easing
-+  entry.shown_zoom = jump ? target : entry.shown_zoom + gap * 0.5f;
-+  entry.view->set_zoom(entry.shown_zoom);
 +}
 +
 +void ShellController::update_overlays(float dt_seconds) {
@@ -1829,7 +1825,7 @@ index 044076a..e81f05a 100644
  }
  
  void ShellController::on_text_input_focused(std::uint64_t id, bool focused) {
-@@ -527,6 +812,11 @@ void ShellController::on_button(Button button, bool pressed) {
+@@ -527,6 +808,11 @@ void ShellController::on_button(Button button, bool pressed) {
        release_pointer_press();
        return;
      }
@@ -1841,7 +1837,7 @@ index 044076a..e81f05a 100644
      // On the page the pad's button is the mouse button: held, it drags.
      if (pressed && focus_ == Focus::Page && mapper_.map(button, true, mode()) == Action::Click) {
        press_at_pointer();
-@@ -574,7 +864,7 @@ void ShellController::on_mouse_move(float x, float y) {
+@@ -574,7 +860,7 @@ void ShellController::on_mouse_move(float x, float y) {
  
  void ShellController::on_touchpad(std::span<const core::TouchContact> contacts,
                                    std::uint64_t now_ms) {
@@ -1850,7 +1846,7 @@ index 044076a..e81f05a 100644
      touchpad_.reset();
      return;
    }
-@@ -584,6 +874,8 @@ void ShellController::on_touchpad(std::span<const core::TouchContact> contacts,
+@@ -584,6 +870,8 @@ void ShellController::on_touchpad(std::span<const core::TouchContact> contacts,
      const core::Vec2 p = pointer_.position();
      pointer_.set_position({p.x + out.pointer.x, p.y + out.pointer.y});
      pointer_moved_ = true;
@@ -1859,7 +1855,7 @@ index 044076a..e81f05a 100644
      if (pointer_hidden_by_mouse_) {
        pointer_hidden_by_mouse_ = false;
        mark_dirty();
-@@ -593,11 +885,20 @@ void ShellController::on_touchpad(std::span<const core::TouchContact> contacts,
+@@ -593,11 +881,20 @@ void ShellController::on_touchpad(std::span<const core::TouchContact> contacts,
    scroll_carry_.x += out.scroll.x;
    scroll_carry_.y += out.scroll.y;
    for (int i = 0; i < out.clicks; ++i) {
@@ -1881,7 +1877,7 @@ index 044076a..e81f05a 100644
    if (config_.text_input && text_request_) {
      config_.text_input->poll();
    }
-@@ -618,10 +919,12 @@ void ShellController::tick(float dt_seconds) {
+@@ -618,10 +915,12 @@ void ShellController::tick(float dt_seconds) {
      }
    }
  
@@ -1895,7 +1891,7 @@ index 044076a..e81f05a 100644
        if (pointer_hidden_by_mouse_) {
          pointer_hidden_by_mouse_ = false;
          mark_dirty();
-@@ -631,7 +934,7 @@ void ShellController::tick(float dt_seconds) {
+@@ -631,7 +930,7 @@ void ShellController::tick(float dt_seconds) {
      // its integer position changed: every move costs the WebProcess a hit
      // test, which starves page animations on the console. The chrome is not
      // re-rendered for it either (sync_chrome_pointer() below).
@@ -1904,7 +1900,7 @@ index 044076a..e81f05a 100644
        send_page_pointer_move();
      }
      const core::Vec2 s = core::PointerModel::scroll(sticks_[2], sticks_[3], dt_seconds);
-@@ -639,7 +942,7 @@ void ShellController::tick(float dt_seconds) {
+@@ -639,7 +938,7 @@ void ShellController::tick(float dt_seconds) {
      scroll_carry_.y += s.y;
      const int dx = static_cast<int>(scroll_carry_.x);
      const int dy = static_cast<int>(scroll_carry_.y);
@@ -1913,7 +1909,7 @@ index 044076a..e81f05a 100644
        scroll_carry_.x -= static_cast<float>(dx);
        scroll_carry_.y -= static_cast<float>(dy);
        scroll_active(dx, dy);
-@@ -654,6 +957,8 @@ void ShellController::tick(float dt_seconds) {
+@@ -654,6 +953,8 @@ void ShellController::tick(float dt_seconds) {
    pointer_moved_ = false;
  
    save_session_if_due(dt_seconds);
@@ -1922,7 +1918,7 @@ index 044076a..e81f05a 100644
  
    if (dirty_) {
      render_now();
-@@ -662,7 +967,11 @@ void ShellController::tick(float dt_seconds) {
+@@ -662,7 +963,11 @@ void ShellController::tick(float dt_seconds) {
  }
  
  bool ShellController::pointer_visible() const {
@@ -1935,7 +1931,7 @@ index 044076a..e81f05a 100644
      return false;
    }
    return fullscreen_.state() != core::FullscreenController::State::ElementFullscreen ||
-@@ -711,9 +1020,7 @@ void ShellController::sync_chrome_pointer() {
+@@ -711,9 +1016,7 @@ void ShellController::sync_chrome_pointer() {
    }
  }
  
@@ -1946,7 +1942,7 @@ index 044076a..e81f05a 100644
  
  core::Vec2 ShellController::to_view(core::Vec2 window_pos) const {
    return {window_pos.x, window_pos.y - static_cast<float>(content_top())};
-@@ -801,6 +1108,26 @@ void ShellController::run_action(Action action) {
+@@ -801,6 +1104,26 @@ void ShellController::run_action(Action action) {
  }
  
  void ShellController::run_page_action(Action action) {
@@ -1973,7 +1969,7 @@ index 044076a..e81f05a 100644
    auto* view = active_view();
    const int page = static_cast<int>(
        static_cast<float>(config_.height - content_top()) *
-@@ -812,6 +1139,8 @@ void ShellController::run_page_action(Action action) {
+@@ -812,6 +1135,8 @@ void ShellController::run_page_action(Action action) {
          exit_fullscreen();
        } else if (const auto* tab = tabs_.active(); tab && tab->can_go_back && view) {
          view->go_back();
@@ -1982,7 +1978,7 @@ index 044076a..e81f05a 100644
        }
        break;
      case Action::Forward:
-@@ -832,19 +1161,26 @@ void ShellController::run_page_action(Action action) {
+@@ -832,19 +1157,26 @@ void ShellController::run_page_action(Action action) {
      case Action::FocusAddressBar: request_text_entry(OskTarget::Address); break;
      case Action::OpenOsk: request_text_entry(OskTarget::Page); break;
      case Action::PrevTab:
@@ -2010,7 +2006,7 @@ index 044076a..e81f05a 100644
      case Action::ExitFullscreen: exit_fullscreen(); break;
      case Action::OpenMenu: open_menu(); break;
      case Action::ToggleBookmark: toggle_bookmark(); break;
-@@ -879,20 +1215,36 @@ void ShellController::run_chrome_action(Action action) {
+@@ -879,20 +1211,36 @@ void ShellController::run_chrome_action(Action action) {
  
  void ShellController::run_menu_action(Action action) {
    switch (action) {
@@ -2049,7 +2045,7 @@ index 044076a..e81f05a 100644
      case Action::ToggleChrome:
        if (menu_section_ != MenuSection::Main) {
          show_menu_section(MenuSection::Main);
-@@ -966,15 +1318,15 @@ void ShellController::request_text_entry(OskTarget target) {
+@@ -966,15 +1314,15 @@ void ShellController::request_text_entry(OskTarget target) {
    if (target == OskTarget::Address) {
      const auto* tab = tabs_.active();
      request.kind = TextInputKind::Url;
@@ -2068,7 +2064,7 @@ index 044076a..e81f05a 100644
      if (focused_field_ && focused_field_->value) {
        request.initial = *focused_field_->value;
        replace = true;
-@@ -1075,6 +1427,9 @@ void ShellController::commit_osk() {
+@@ -1075,6 +1423,9 @@ void ShellController::commit_osk() {
  
  void ShellController::open_menu() {
    menu_open_ = true;
@@ -2078,7 +2074,7 @@ index 044076a..e81f05a 100644
    set_focus(Focus::Menu);
    show_menu_section(MenuSection::Main);
  }
-@@ -1085,6 +1440,7 @@ void ShellController::close_menu() {
+@@ -1085,6 +1436,7 @@ void ShellController::close_menu() {
    }
    menu_open_ = false;
    menu_items_.clear();
@@ -2086,7 +2082,7 @@ index 044076a..e81f05a 100644
    if (focus_ == Focus::Menu) {
      set_focus(Focus::Page);
    }
-@@ -1104,57 +1460,45 @@ void ShellController::show_menu_section(MenuSection section) {
+@@ -1104,57 +1456,45 @@ void ShellController::show_menu_section(MenuSection section) {
    switch (section) {
      case MenuSection::Main: {
        const auto* tab = tabs_.active();
@@ -2181,7 +2177,7 @@ index 044076a..e81f05a 100644
        break;
      }
      case MenuSection::Bookmarks:
-@@ -1162,7 +1506,7 @@ void ShellController::show_menu_section(MenuSection section) {
+@@ -1162,7 +1502,7 @@ void ShellController::show_menu_section(MenuSection section) {
          menu_items_.push_back({b.title.empty() ? b.url : b.title, b.url, load_url(b.url)});
        }
        if (menu_items_.empty()) {
@@ -2190,7 +2186,7 @@ index 044076a..e81f05a 100644
        }
        break;
      case MenuSection::History:
-@@ -1170,7 +1514,7 @@ void ShellController::show_menu_section(MenuSection section) {
+@@ -1170,7 +1510,7 @@ void ShellController::show_menu_section(MenuSection section) {
          menu_items_.push_back({h.title.empty() ? h.url : h.title, h.url, load_url(h.url)});
        }
        if (menu_items_.empty()) {
@@ -2199,7 +2195,7 @@ index 044076a..e81f05a 100644
        }
        break;
      case MenuSection::Adblock:
-@@ -1459,6 +1803,8 @@ void ShellController::on_chrome_event(const json& event) {
+@@ -1459,6 +1799,8 @@ void ShellController::on_chrome_event(const json& event) {
      if (osk_open_) commit_osk();
    } else if (type == "osk_cancel") {
      close_osk();
@@ -2208,7 +2204,7 @@ index 044076a..e81f05a 100644
    } else if (type == "address_focus") {
      if (focus_ == Focus::Page) set_focus(Focus::Chrome);
    } else if (type == "address_blur") {
-@@ -1478,13 +1824,22 @@ std::vector<ShellController::Rect> ShellController::chrome_rects() const {
+@@ -1478,13 +1820,22 @@ std::vector<ShellController::Rect> ShellController::chrome_rects() const {
    // chrome.css is laid out in rem, 16 px at 1920 wide.
    const float rem = static_cast<float>(config_.width) / 120.0f;
    std::vector<Rect> rects;
@@ -2234,7 +2230,7 @@ index 044076a..e81f05a 100644
    }
    if (osk_open_) {
      // .osk: at most 45vh tall plus a 3rem shadow above it.
-@@ -1515,12 +1870,20 @@ json ShellController::chrome_state() const {
+@@ -1515,12 +1866,20 @@ json ShellController::chrome_state() const {
  
    const auto* tab = tabs_.active();
    const bool editing_address = osk_open_ && osk_target_ == OskTarget::Address;
@@ -2257,7 +2253,7 @@ index 044076a..e81f05a 100644
    state["fullscreen_state"] = fullscreen_name(fullscreen_.state());
    const int top = content_top();
    state["content"] = {{"x", 0}, {"y", top}, {"width", config_.width},
-@@ -1570,6 +1933,7 @@ json ShellController::chrome_state() const {
+@@ -1570,6 +1929,7 @@ json ShellController::chrome_state() const {
    for (std::size_t i = 0; i < menu_items_.size(); ++i) {
      items.push_back({{"label", menu_items_[i].label},
                       {"url", menu_items_[i].url},

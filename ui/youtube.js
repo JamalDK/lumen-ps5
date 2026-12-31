@@ -60,11 +60,7 @@
     'ytd-merch-shelf-renderer', 'ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-ads"]',
     'ad-slot-renderer', '#masthead-ad', '#player-ads', '.ytp-ad-overlay-container', '.ytp-ad-message-container',
     '.ytp-featured-product', '.ytp-suggested-action', 'ytd-enforcement-message-view-model'
-  ].join(',') + '{display:none!important}' +
-    // Whole tiles, so the grid closes up instead of leaving a hole. Separate
-    // rules: an engine without :has() drops only these.
-    '\nytd-rich-item-renderer:has(ytd-ad-slot-renderer){display:none!important}' +
-    '\nytd-popup-container:has(ytd-enforcement-message-view-model){display:none!important}';
+  ].join(',') + '{display:none!important}';
 
   function applyStyle() {
     var root = document.head || document.documentElement;
@@ -116,6 +112,7 @@
   var watched = null;
   function watch() {
     applyStyle();
+    hideTiles();
     var p = player();
     if (p && p !== watched) {
       watched = p;
@@ -129,7 +126,9 @@
     // The "ad blocker" dialog pauses the video behind it.
     var wall = on() && document.querySelector('ytd-enforcement-message-view-model');
     if (wall) {
-      wall.remove();
+      (wall.closest('tp-yt-paper-dialog') || wall).remove();
+      var dim = document.querySelector('tp-yt-iron-overlay-backdrop');
+      if (dim) dim.remove();
       var paused = p && p.querySelector('video');
       if (paused && paused.paused) paused.play();
     }
@@ -137,7 +136,19 @@
   document.addEventListener('DOMContentLoaded', watch);
   document.addEventListener('yt-navigate-finish', watch);
   document.addEventListener('loadedmetadata', check, true);
-  setInterval(watch, 250);
+  setInterval(watch, 1000);  // ads themselves are caught by the observer at once
+
+  // Whole tiles, so the grid closes up instead of leaving a hole. Done here, a
+  // few elements a second: a :has() rule makes every change of the page slow.
+  function hideTiles() {
+    if (!on()) return;
+    var slots = document.querySelectorAll('ytd-ad-slot-renderer:not([data-lumen])');
+    for (var i = 0; i < slots.length; i++) {
+      slots[i].setAttribute('data-lumen', '');
+      var tile = slots[i].closest('ytd-rich-item-renderer');
+      if (tile) tile.style.setProperty('display', 'none', 'important');
+    }
+  }
 
   // ---- Fullscreen ---------------------------------------------------------
   if (cfg.youtubeAutoFullscreen === false || window.top !== window) return;

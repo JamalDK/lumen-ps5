@@ -1,9 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 body {
-  background:
-    radial-gradient(70rem 42rem at 82% -8%, rgba(var(--accent), 0.13), transparent 70%),
-    radial-gradient(64rem 40rem at 12% 108%, rgba(var(--accent2), 0.12), transparent 70%),
-    rgb(var(--bg));
+  /* shared.js draws the two soft lights once into a bitmap: painting a bitmap
+     is far cheaper than two full-screen gradients on every repaint. */
+  background: rgb(var(--bg)) var(--backdrop, none) 0 0 / 100% 100% no-repeat;
 }
 
 .view {
@@ -17,21 +16,15 @@ body {
   padding: 4rem;
 }
 
-.view.enter { animation: enter 0.32s var(--ease); }
-.view.enter .card { animation: enter 0.42s var(--ease) backwards; }
-.view.enter .card:nth-child(2) { animation-delay: 0.05s; }
-.view.enter .card:nth-child(3) { animation-delay: 0.1s; }
-.view.enter .card:nth-child(4) { animation-delay: 0.15s; }
-@keyframes enter { from { opacity: 0; transform: translateY(1.25rem); } }
-
-/* Glass: a lit top edge and a sheen over the dark ground. No backdrop-filter,
-   the console's WebKit paints in software and does not support it. */
+/* Glass: a lit top edge and a sheen over the dark ground. The console paints
+   in software, so there is no backdrop-filter and no blurred shadow (a blur
+   costs about ten times the rest of the page), and focus changes at once
+   instead of being animated: one repaint, not fifteen. */
 .search, .card, .row, .pill {
   position: relative;
   background: linear-gradient(160deg, rgba(255, 255, 255, calc(var(--glass) * 1.7)), rgba(255, 255, 255, calc(var(--glass) * 0.55)));
   border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1rem 2.5rem rgba(0, 0, 0, 0.28);
-  transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease), border-color 0.22s var(--ease);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .search {
@@ -72,11 +65,11 @@ body {
 
 .focused { border-color: rgba(var(--accent), 0.85); }
 .search.focused, .card.focused {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 0 0.2rem rgba(var(--accent), 0.35),
-    0 0 3.5rem rgba(var(--accent), 0.35), 0 1.5rem 4rem rgba(var(--accent2), 0.22);
+  background: linear-gradient(135deg, rgba(var(--accent), 0.3), rgba(var(--accent2), 0.16));
+  box-shadow: 0 0 0 0.2rem rgba(var(--accent), 0.55), 0 0 0 0.5rem rgba(var(--accent), 0.2),
+    0 0 0 0.9rem rgba(var(--accent2), 0.09);  /* solid rings that fade out: a glow without a blur */
 }
-.card.focused { transform: translateY(-0.5rem) scale(1.035); }
-.search.focused { transform: scale(1.012); color: rgb(var(--text)); }
+.search.focused { color: rgb(var(--text)); }
 .no-glow .focused { box-shadow: 0 0 0 0.2rem rgba(var(--accent), 0.6) !important; }
 
 /* ---- Downloads and favorites ---- */
@@ -95,7 +88,7 @@ h1 { margin: 0; font-size: 2.75rem; font-weight: 700; }
 .row .note { font-size: 1.2rem; color: rgb(var(--dim)); }
 .row .bar { position: absolute; inset-inline: 0; bottom: 0; height: 0.25rem; background: var(--blend); transform-origin: right; }
 [dir="ltr"] .row .bar { transform-origin: left; }
-.row.focused, .pill.focused { box-shadow: 0 0 0 0.15rem rgba(var(--accent), 0.4), 0 0 2.5rem rgba(var(--accent), 0.25); }
+.row.focused, .pill.focused { background: linear-gradient(135deg, rgba(var(--accent), 0.26), rgba(var(--accent2), 0.12)); box-shadow: 0 0 0 0.15rem rgba(var(--accent), 0.5), 0 0 0 0.4rem rgba(var(--accent), 0.16); }
 .entry { display: flex; gap: 1rem; flex: none; }
 .entry .row:first-child { flex: 1; min-width: 0; }
 .row.small { padding: 0 1.6rem; }

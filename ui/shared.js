@@ -37,6 +37,27 @@
     return [m[1], m[2], m[3]].map(function (h) { return parseInt(h, 16); }).join(',');
   }
 
+  // Two soft lights in the theme's colours, drawn once at a quarter of the size.
+  function backdrop(t) {
+    try {
+      var c = document.createElement('canvas');
+      c.width = 480; c.height = 270;
+      var g = c.getContext('2d');
+      var light = function (x, y, r, colour, alpha) {
+        var f = g.createRadialGradient(x, y, 0, x, y, r);
+        f.addColorStop(0, 'rgba(' + colour + ',' + alpha + ')');
+        f.addColorStop(1, 'rgba(' + colour + ',0)');
+        g.fillStyle = f;
+        g.fillRect(0, 0, 480, 270);
+      };
+      g.fillStyle = 'rgb(' + rgb(t.background, '#0B0F19') + ')';
+      g.fillRect(0, 0, 480, 270);
+      light(394, -20, 230, rgb(t.accent, '#38BDF8'), 0.16);
+      light(58, 290, 220, rgb(t.accent2, '#10B981'), 0.15);
+      document.documentElement.style.setProperty('--backdrop', 'url(' + c.toDataURL('image/png') + ')');
+    } catch (e) {}
+  }
+
   var applied = null;
 
   function theme(t, language) {
@@ -55,6 +76,7 @@
     set('--glass', String(glass >= 0 && glass <= 1 ? glass : 0.07));
     root.lang = language === 'en' ? 'en' : 'ar';
     root.dir = language === 'en' ? 'ltr' : 'rtl';
+    if (document.getElementById('view-home')) backdrop(t);
     root.classList.toggle('no-glow', t.glow === false);
     root.classList.toggle('no-motion', t.animations === false);
   }

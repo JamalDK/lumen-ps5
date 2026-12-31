@@ -89,10 +89,6 @@
     var home = next === 'home';
     $('view-home').hidden = !home;
     $('view-list').hidden = home;
-    var node = $(home ? 'view-home' : 'view-list');
-    node.classList.remove('enter');
-    void node.offsetWidth;
-    node.classList.add('enter');
     setFocus(null);
     update();
     setFocus(home ? $('search') : $('list').querySelector('.focusable') || focusables()[0] || null);

@@ -81,6 +81,7 @@ Config Config::from_json(const json& root) {
   read(ads, "hide_selectors", c.hide_selectors);
   read(ads, "allow_sites", c.allow_sites);
 
+  read(child(root, "performance"), "light_pages", c.light_pages);
   read(child(root, "youtube"), "auto_fullscreen", c.youtube_auto_fullscreen);
   read(child(root, "youtube"), "skip_sponsors", c.youtube_skip_sponsors);
 
@@ -121,6 +122,7 @@ std::string Config::allow_rules() const {
 
 std::string Config::page_script_config() const {
   const json data = {{"removeFloating", remove_floating},
+                     {"lightPages", light_pages},
                      {"allowSites", allow_sites},
                      {"youtubeAutoFullscreen", youtube_auto_fullscreen}};
   return "window.__LUMEN=" + data.dump(-1, ' ', true, json::error_handler_t::replace) + ";\n";

@@ -35,6 +35,10 @@
     "allow_sites": []
   },
 
+  "performance": {
+    "light_pages": true
+  },
+
   "youtube": {
     "auto_fullscreen": true,
     "skip_sponsors": true
