@@ -2,8 +2,7 @@
 // A light YouTube. The site's own home page runs megabytes of script and
 // repaints all the time, which a browser that paints in software cannot do
 // smoothly. This page asks YouTube for the same lists of videos and shows them
-// as a plain grid. A video opens in YouTube's small embedded player, or on its
-// normal page when it may not be embedded.
+// as a plain grid. A video opens on its own page, cut down to the player.
 //
 // It lives at /robots.txt: a tiny document of the same origin, so nothing else
 // has to load. If YouTube stops answering, the normal site opens instead.
@@ -16,21 +15,14 @@
   var params = new URLSearchParams(location.search);
   var full = params.get('lumen') === 'full';
 
-  // ---- The embedded player: leave it when the video refuses to play there --
-  var embedded = /^\/embed\/([\w-]{11})/.exec(location.pathname);
-  if (embedded) {
-    var tries = 0;
-    var timer = setInterval(function () {
-      var video = document.querySelector('video');
-      if (video && video.currentTime > 0) { clearInterval(timer); return; }
-      var error = document.querySelector('.ytp-error');
-      if ((error && error.offsetParent !== null) || ++tries > 24) {  // 12 s
-        clearInterval(timer);
-        location.replace('/watch?v=' + embedded[1]);
-      }
-    }, 500);
-    return;
-  }
+  // ---- A video: YouTube's own page, reduced to its player -----------------
+  // The page's scripts have to run: YouTube stops a player that is loaded
+  // without them after a minute, and refuses its embedded player here (error
+  // 152). But comments, suggestions and panels are taken out of the page's data
+  // before it builds them, which leaves about a sixth of the elements.
+  var video = /^\/(?:embed|shorts|live)\/([\w-]{11})/.exec(location.pathname);
+  if (video && !full) { location.replace('/watch?v=' + video[1]); return; }
+  if (location.pathname === '/watch' && !full) { watchPage(); return; }
 
   if (!full && (location.pathname === '/' || location.pathname === '/results')) {
     var q = params.get('search_query');
@@ -38,6 +30,49 @@
     return;
   }
   if (location.pathname !== PAGE) return;
+
+  function reduce(data) {
+    try {
+      var two = data && data.contents && data.contents.twoColumnWatchNextResults;
+      if (two) {
+        delete two.secondaryResults;
+        delete two.conversationBar;
+        var main = two.results && two.results.results;
+        if (main && Array.isArray(main.contents)) {
+          main.contents = main.contents.filter(function (x) { return x && x.videoPrimaryInfoRenderer; });
+        }
+        delete data.engagementPanels;
+      }
+    } catch (e) {}
+    return data;
+  }
+
+  function watchPage() {
+    window.__lumenWatch = true;  // youtube.js: no need for real fullscreen
+    try {
+      var value;
+      Object.defineProperty(window, 'ytInitialData', {
+        configurable: true, enumerable: true,
+        get: function () { return value; },
+        set: function (data) { value = reduce(data); }
+      });
+    } catch (e) {}
+    var style = document.createElement('style');
+    style.textContent =
+      'html,body{overflow:hidden!important;background:#000!important}' +
+      'ytd-masthead,#masthead-container,#guide,tp-yt-app-drawer,ytd-mini-guide-renderer,#secondary,#below,#comments,' +
+      'ytd-comments,ytd-miniplayer,#chat-container,#panels-full-bleed-container,#cinematics-container,#cinematics,' +
+      '.ytp-size-button,.ytp-miniplayer-button{display:none!important}' +
+      '#movie_player{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;' +
+      'z-index:2000!important;border-radius:0!important}' +  // under the cookie question
+      '#movie_player .html5-video-container{width:100%!important;height:100%!important}' +
+      '#movie_player video{width:100%!important;height:100%!important;left:0!important;top:0!important;object-fit:contain!important}';
+    (function place() {
+      var root = document.documentElement;
+      if (root) root.appendChild(style);
+      else setTimeout(place, 0);
+    })();
+  }
 
   // ---- Texts: nl, en, ar, fr, es, tr --------------------------------------
   var LANGUAGES = ['nl', 'en', 'ar', 'fr', 'es', 'tr'];
@@ -176,7 +211,7 @@
 
   function card(v) {
     var a = el('a', 'v');
-    a.href = '/embed/' + v.id + '?autoplay=1&rel=0&hl=' + hl;
+    a.href = '/watch?v=' + v.id;
     var picture = el('span', 'p');
     var img = el('img');
     img.loading = 'lazy';

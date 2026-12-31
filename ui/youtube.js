@@ -60,7 +60,9 @@
     'ytd-merch-shelf-renderer', 'ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-ads"]',
     'ad-slot-renderer', '#masthead-ad', '#player-ads', '.ytp-ad-overlay-container', '.ytp-ad-message-container',
     '.ytp-featured-product', '.ytp-suggested-action', 'ytd-enforcement-message-view-model'
-  ].join(',') + '{display:none!important}';
+  ].join(',') + '{display:none!important}' +
+    // The bundled fonts: Roboto from the network has no Arabic.
+    '*{font-family:"Noto Sans","Almarai","Noto Sans Arabic","Noto Sans CJK SC","Noto Color Emoji",sans-serif!important}';
 
   function applyStyle() {
     var root = document.head || document.documentElement;
@@ -161,6 +163,7 @@
     var id = new URLSearchParams(location.search).get('v');
     if (id === done) return;
     done = id;
+    if (window.__lumenWatch) return;  // fills the window already; Circle goes straight back
     if (document.fullscreenElement || document.webkitFullscreenElement) return;
     var button = document.querySelector('.ytp-fullscreen-button');
     if (button) button.click();

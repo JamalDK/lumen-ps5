@@ -2492,3 +2492,48 @@ index 799dd35..cf0cf0c 100644
                                     {Button::L2, Action::None},
                                     {Button::PS, Action::None},
                                 });
+diff --git a/webkit-port/patches/0025-webcore-skia-fallback-by-name.patch b/webkit-port/patches/0025-webcore-skia-fallback-by-name.patch
+new file mode 100644
+index 0000000..0f7c058
+--- /dev/null
++++ b/webkit-port/patches/0025-webcore-skia-fallback-by-name.patch
+@@ -0,0 +1,39 @@
++Subject: WebCore: per-character font fallback by family name on the PS5 build
++
++SkiaSystemFallbackFontCache found no font for Arabic on the console, so text
++in a web font without Arabic was drawn as boxes. When it has no font with the
++character, try the packaged families by name.
++diff --git a/Source/WebCore/platform/graphics/skia/FontCacheSkia.cpp b/Source/WebCore/platform/graphics/skia/FontCacheSkia.cpp
++index 1b4f44e..249b705 100644
++--- a/Source/WebCore/platform/graphics/skia/FontCacheSkia.cpp
+++++ b/Source/WebCore/platform/graphics/skia/FontCacheSkia.cpp
++@@ -30,6 +30,7 @@
++ #include "FontCustomPlatformData.h"
++ #include "FontDescription.h"
++ #include "StyleFontSizeFunctions.h"
+++#include <array>
++ #include <cstdlib>
++ #include <limits>
++ #include <wtf/Assertions.h>
++@@ -146,6 +147,21 @@ RefPtr<Font> FontCache::systemFallbackForCharacterCluster(const FontDescription&
++     auto typeface = fontManager().matchFamilyStyleCharacter(nullptr, { }, bcp47.mutableSpan().data(), bcp47.size(), baseCharacter);
++ #else
++     auto typeface = m_skiaSystemFallbackFontCache.fontForCharacterCluster(isEmoji ? "und-Zsye"_s : description.usedLocale(), stringView);
+++#endif
+++#if defined(PS5_HOMEBREW)
+++    // The sorted fallback list comes back without a usable font on the
+++    // console, and a page whose web font has no Arabic then shows boxes. Asking
+++    // for the packaged families by name does work there.
+++    if (!typeface || !typeface->unicharToGlyph(baseCharacter)) {
+++        static constexpr std::array packagedFamilies { "Almarai", "Noto Sans Arabic", "Noto Sans", "Noto Sans CJK SC", "DejaVu Sans", "Noto Color Emoji" };
+++        for (const char* family : packagedFamilies) {
+++            auto candidate = fontManager().matchFamilyStyle(family, skiaFontStyle(description));
+++            if (candidate && candidate->unicharToGlyph(baseCharacter)) {
+++                typeface = WTF::move(candidate);
+++                break;
+++            }
+++        }
+++    }
++ #endif
++     if (!typeface)
++         return nullptr;
