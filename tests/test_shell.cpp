@@ -33,6 +33,7 @@ struct Browser {
   shell::test::FakeChromeUi chrome;
   core::InMemoryStorage storage;
   FakeDownloads downloads;
+  std::string saved_language;
   std::unique_ptr<ShellController> shell;
 
   Browser() { boot(); }
@@ -40,6 +41,8 @@ struct Browser {
     ShellController::Config c;
     c.home_url = kHome;
     c.language = "en";
+    c.system_language = "tr";
+    c.on_language_changed = [this](const std::string& choice) { saved_language = choice; };
     c.lumen.page_zoom = 1.25f;
     c.lumen.search_url = "https://s.example/?q={}";
     c.downloads = &downloads;
@@ -196,4 +199,47 @@ TEST_CASE("config.json blocks convert to WebKit rules, exceptions last") {
   CHECK(rules[0]["action"]["type"] == "block");
   CHECK(rules[1]["action"]["type"] == "css-display-none");
   CHECK(rules[2]["action"]["type"] == "ignore-previous-rules");
+}
+
+TEST_CASE("the star saves the page and says so; the start page cannot be saved") {
+  Browser b;
+  CHECK(b.shell->chrome_state()["lumen"]["can_save"] == false);
+  b.visit("https://a.example/");
+  CHECK(b.shell->chrome_state()["lumen"]["can_save"] == true);
+  CHECK(b.shell->chrome_state()["lumen"]["saved"] == false);
+  b.shell->on_chrome_event({{"type", "favorite"}});
+  CHECK(b.shell->chrome_state()["lumen"]["saved"] == true);
+  CHECK(b.shell->chrome_state()["lumen"]["toast"] == "Saved to favorites");
+  b.shell->on_chrome_event({{"type", "favorite"}});
+  CHECK(b.shell->chrome_state()["lumen"]["saved"] == false);
+}
+
+TEST_CASE("the search card opens the search engine's own page") {
+  Browser b;
+  b.view().client().script_message(R"({"type":"lumen","action":"open_search"})");
+  CHECK(b.url() == "https://s.example/");
+}
+
+TEST_CASE("menu: another language applies at once, and is saved") {
+  Browser b;
+  b.press(Button::Triangle);
+  const auto select = [&](const std::string& label) {
+    const auto items = b.shell->chrome_state()["menu"]["items"];
+    for (std::size_t i = 0; i < items.size(); ++i) {
+      if (items[i]["label"] == label) {
+        b.shell->on_chrome_event({{"type", "menu_select"}, {"index", i}});
+        return true;
+      }
+    }
+    return false;
+  };
+  CHECK(select("Language: English"));
+  CHECK(b.shell->chrome_state()["menu"]["items"].size() == 7);
+  CHECK(select("Nederlands"));
+  CHECK(b.saved_language == "nl");
+  CHECK(b.shell->chrome_state()["lumen"]["language"] == "nl");
+  CHECK(select("Taal: Nederlands"));
+  CHECK(select("Taal van de PS5"));
+  CHECK(b.saved_language == "auto");
+  CHECK(b.shell->chrome_state()["lumen"]["language"] == "tr");
 }

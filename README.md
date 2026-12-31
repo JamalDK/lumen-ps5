@@ -81,7 +81,10 @@ cmake --build build --target eboot      # dist/
 
 أول تشغيل ينسخه إلى `/data/lumen/config.json`. عدّل تلك النسخة وأعد فتح التطبيق.
 
-- `shortcuts`: أربع بطاقات. `icon`: play, download, star, globe, search, home, clock, shield, file. و`url` عنوان أو `lumen:downloads` أو `lumen:favorites`.
+- `language`: `auto` (لغة الجهاز) أو `nl` أو `en` أو `ar` أو `fr` أو `es` أو `tr`. تتغير أيضاً من القائمة: △ ثم اللغة. نسخة websrv لا تقرأ لغة الجهاز وتبدأ بالإنجليزية.
+- `youtube.light`: واجهة يوتيوب خفيفة للبحث والتصفح بدل صفحته الأصلية. `false` يعيد الموقع الأصلي.
+- `shortcuts`: حتى ست بطاقات. `id` (youtube, search, favorites, downloads) يعطي عنواناً مترجماً، و`title` و`subtitle` عنواناً خاصاً بك. `icon`: play, search, star, download, globe, home, clock, shield, file. و`url` عنوان أو `lumen:youtube` أو `lumen:search` أو `lumen:downloads` أو `lumen:favorites`.
+- عند التحديث من نسخة أقدم يُستبدل الملف بالجديد مع بقاء إعدادات الحجب والتحميل ومحرك البحث، وتُحفظ نسخته القديمة باسم `config-v1.json`.
 - `adblock.lists`: القيمة `mini` للقائمة المصغّرة السريعة، و`full` لـ EasyList وEasyPrivacy وقوائم uBlock (حتى 20000 قاعدة).
 - `adblock.block_domains`، `hide_selectors`: قواعدك. `allow_sites`: مواقع بلا حجب. `popup_allow`: نطاقات يُسمح لها بـ `window.open`.
 - `youtube.skip_sponsors`: يتخطى المقاطع الدعائية التي يقدّمها صاحب الفيديو عبر SponsorBlock. يرسل معرّف الفيديو إلى `sponsor.ajay.app`. عيّنه `false` لإيقافه.

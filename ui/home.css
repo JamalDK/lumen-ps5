@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-body {
-  /* shared.js draws the two soft lights once into a bitmap: painting a bitmap
-     is far cheaper than two full-screen gradients on every repaint. */
-  background: rgb(var(--bg)) var(--backdrop, none) 0 0 / 100% 100% no-repeat;
-}
+/* White glass on violet. The console paints in software, so the glass is a
+   sheen and a lit edge over a ground that shared.js draws once: no
+   backdrop-filter and no blurred shadow (a blur costs about ten times the rest
+   of the page). Focus turns the glass pure white in one repaint; only the small
+   icon moves, briefly. */
+body { background: rgb(var(--bg)) var(--backdrop, none) 0 0 / 100% 100% no-repeat; }
 
 .view {
   position: absolute;
@@ -12,19 +13,15 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5rem;
+  gap: 4.5rem;
   padding: 4rem;
 }
 
-/* Glass: a lit top edge and a sheen over the dark ground. The console paints
-   in software, so there is no backdrop-filter and no blurred shadow (a blur
-   costs about ten times the rest of the page), and focus changes at once
-   instead of being animated: one repaint, not fifteen. */
 .search, .card, .row, .pill {
   position: relative;
-  background: linear-gradient(160deg, rgba(255, 255, 255, calc(var(--glass) * 1.7)), rgba(255, 255, 255, calc(var(--glass) * 0.55)));
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  background: linear-gradient(160deg, rgba(255, 255, 255, calc(var(--glass) * 2.1)), rgba(255, 255, 255, calc(var(--glass) * 0.6)));
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
 .search {
@@ -32,63 +29,81 @@ body {
   align-items: center;
   gap: 1.5rem;
   width: 64rem;
-  height: 5.5rem;
+  height: 5.75rem;
   padding: 0 2.25rem;
-  border-radius: 2.75rem;
+  border-radius: 2.875rem;
   font-size: 1.75rem;
-  color: rgb(var(--dim));
 }
-.search .icon { width: 2.25rem; height: 2.25rem; color: rgb(var(--accent)); }
+.search .icon { width: 2.25rem; height: 2.25rem; }
 
-.cards { display: flex; gap: 2rem; }
+.cards { display: flex; gap: 2rem; max-width: 100%; }
 
 .card {
   display: flex;
   flex-direction: column;
-  width: 19rem;
-  height: 15rem;
-  padding: 1.75rem;
-  border-radius: 1.75rem;
+  flex: 0 1 20rem;
+  width: 20rem;
+  min-width: 0;
+  height: 17rem;
+  padding: 1.9rem;
+  border-radius: 2rem;
 }
 .card .icon {
-  width: 4rem;
-  height: 4rem;
-  padding: 0.85rem;
+  width: 5.25rem;
+  height: 5.25rem;
+  padding: 1.15rem;
   margin-bottom: auto;
-  border-radius: 1.2rem;
-  color: rgb(var(--bg));
-  background: var(--blend);
+  border-radius: 1.6rem;
+  color: rgb(var(--accent));
+  background: #fff;
 }
-.card .title { font-size: 1.75rem; font-weight: 700; line-height: 1.5; }
-.card .subtitle { font-size: 1.25rem; color: rgb(var(--dim)); line-height: 1.5; }
+.card .title { font-size: 1.8rem; font-weight: 700; line-height: 1.5; }
+.card .subtitle { font-size: 1.3rem; color: rgb(var(--dim)); line-height: 1.5; }
 .card .title, .card .subtitle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.focused { border-color: rgba(var(--accent), 0.85); }
-.search.focused, .card.focused {
-  background: linear-gradient(135deg, rgba(var(--accent), 0.3), rgba(var(--accent2), 0.16));
-  box-shadow: 0 0 0 0.2rem rgba(var(--accent), 0.55), 0 0 0 0.5rem rgba(var(--accent), 0.2),
-    0 0 0 0.9rem rgba(var(--accent2), 0.09);  /* solid rings that fade out: a glow without a blur */
+/* ---- Focus: pure white glass, violet text, a halo of solid rings ---- */
+.focused, .row.focused, .pill.focused {
+  background: #fff;
+  border-color: #fff;
+  color: rgb(var(--bg));
+  box-shadow: 0 0 0 0.35rem rgba(255, 255, 255, 0.3), 0 0 0 0.8rem rgba(255, 255, 255, 0.12);
 }
-.search.focused { color: rgb(var(--text)); }
-.no-glow .focused { box-shadow: 0 0 0 0.2rem rgba(var(--accent), 0.6) !important; }
+.focused .subtitle, .row.focused .note { color: rgb(91, 63, 160); }
+.search.focused .icon { color: rgb(var(--accent)); }
+.card.focused .icon { color: #fff; background: var(--blend); }
+.no-glow .focused { box-shadow: none !important; }
+
+/* ---- Icons move once when their card is chosen; a few steps, a small area ---- */
+.icon .m { transform-box: fill-box; transform-origin: center; }
+.card.focused .icon-play .m { animation: pop 0.5s steps(9) 1; }
+.card.focused .icon-search .m, .search.focused .icon-search .m { animation: look 0.6s steps(12) 1; }
+.card.focused .icon-star .m { animation: turn 0.6s steps(12) 1; fill: currentColor; }
+.card.focused .icon-download .m { animation: drop 0.6s steps(12) 1; }
+@keyframes pop { 0% { transform: scale(0.4); } 60% { transform: scale(1.35); } 100% { transform: none; } }
+@keyframes look { 0% { transform: none; } 30% { transform: translate(-2px, -2px) rotate(-14deg); } 65% { transform: translate(2px, -1px) rotate(12deg); } 100% { transform: none; } }
+@keyframes turn { 0% { transform: scale(0.6) rotate(-72deg); } 65% { transform: scale(1.15) rotate(8deg); } 100% { transform: none; } }
+@keyframes drop { 0% { transform: translateY(-5px); } 55% { transform: translateY(2px); } 100% { transform: none; } }
+
+.hint { position: absolute; bottom: 2.75rem; display: flex; align-items: center; gap: 0.75rem; font-size: 1.25rem; color: rgb(var(--dim)); }
+.hint kbd { display: flex; align-items: center; justify-content: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; font: inherit; font-size: 1.1rem; color: #fff; background: rgba(255, 255, 255, 0.18); }
+.hint span + kbd { margin-inline-start: 1.5rem; }
 
 /* ---- Downloads and favorites ---- */
 .list-view { justify-content: flex-start; gap: 2rem; padding: 6rem 18rem 3rem; }
 .list-view header { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 4rem; }
 h1 { margin: 0; font-size: 2.75rem; font-weight: 700; }
 .pill { padding: 0 1.75rem; height: 3.5rem; border-radius: 1.75rem; font-size: 1.375rem; }
-.empty { margin: auto; font-size: 1.75rem; color: rgb(var(--dim)); }
-.list { width: 100%; display: flex; flex-direction: column; gap: 1rem; overflow-y: auto; padding: 0.75rem; }
-.row { display: flex; align-items: center; gap: 1.5rem; min-height: 5.5rem; padding: 0 1.75rem; border-radius: 1.4rem; overflow: hidden; flex: none; }
-.row .icon { color: rgb(var(--accent)); width: 2rem; height: 2rem; }
-.row.done .icon { color: rgb(var(--accent2)); }
-.row.failed .icon { color: rgb(248, 113, 113); }
+.empty { margin: auto; font-size: 1.75rem; text-align: center; color: rgb(var(--dim)); }
+.list { width: 100%; display: flex; flex-direction: column; gap: 1.25rem; overflow-y: auto; padding: 0.9rem; }
+.row { display: flex; align-items: center; gap: 1.5rem; min-height: 5.5rem; padding: 0 1.75rem; border-radius: 1.6rem; overflow: hidden; flex: none; }
+.row .icon { width: 2rem; height: 2rem; }
+.row.focused .icon { color: rgb(var(--accent)); }
 .row .grow { flex: 1; min-width: 0; }
 .row .name { font-size: 1.5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row .note { font-size: 1.2rem; color: rgb(var(--dim)); }
-.row .bar { position: absolute; inset-inline: 0; bottom: 0; height: 0.25rem; background: var(--blend); transform-origin: right; }
-[dir="ltr"] .row .bar { transform-origin: left; }
-.row.focused, .pill.focused { background: linear-gradient(135deg, rgba(var(--accent), 0.26), rgba(var(--accent2), 0.12)); box-shadow: 0 0 0 0.15rem rgba(var(--accent), 0.5), 0 0 0 0.4rem rgba(var(--accent), 0.16); }
-.entry { display: flex; gap: 1rem; flex: none; }
+.row .bar { position: absolute; inset-inline: 0; bottom: 0; height: 0.35rem; background: #fff; transform-origin: left; }
+.row.focused .bar { background: rgb(var(--accent)); }
+[dir="rtl"] .row .bar { transform-origin: right; }
+.entry { display: flex; gap: 1.25rem; flex: none; }
 .entry .row:first-child { flex: 1; min-width: 0; }
 .row.small { padding: 0 1.6rem; }

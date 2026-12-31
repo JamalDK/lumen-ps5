@@ -29,7 +29,7 @@ index d4faf0a..c774391 100644
      add_subdirectory(tests/media)
    endif()
 diff --git a/scripts/ps5/fonts/fonts.lock b/scripts/ps5/fonts/fonts.lock
-index 18c0d27..d955836 100644
+index 18c0d27..bcb9ca5 100644
 --- a/scripts/ps5/fonts/fonts.lock
 +++ b/scripts/ps5/fonts/fonts.lock
 @@ -27,6 +27,8 @@ font NotoSerif-Regular.ttf 19e72cd8d595fae5bd74a5206f5d938512e1183d4fed7abb1ec1b
@@ -41,20 +41,37 @@ index 18c0d27..d955836 100644
  font NotoSansMono-Regular.ttf 65b5e2b2c4a1fba9ae8be1f026cb35b03dcb8886d9b2a4147054fde12f7e767d https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.10.01/fonts/NotoSansMono/hinted/ttf/NotoSansMono-Regular.ttf
  font NotoSansMono-Bold.ttf a21ea0ba6ea49fda7b34ca39a504b487f1130885d36e1a4f9f4255b3ba6994bc https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.10.01/fonts/NotoSansMono/hinted/ttf/NotoSansMono-Bold.ttf
  license notofonts.github.io-LICENSE f2095b08bed08b23a6fe26112fcd679a2bee3f002eef077eb05d215ed1051bd8 https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.10.01/fonts/LICENSE
+@@ -37,3 +39,8 @@ license noto-emoji-LICENSE 6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9
+ font NotoSansCJK-Regular.ttc b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a https://raw.githubusercontent.com/notofonts/noto-cjk/Sans2.004/Sans/OTC/NotoSansCJK-Regular.ttc
+ font NotoSansCJK-Bold.ttc faa5f3656a78b2e2d450d27fe8382c778bc2b6bb5ea29c986664a6a435056ceb https://raw.githubusercontent.com/notofonts/noto-cjk/Sans2.004/Sans/OTC/NotoSansCJK-Bold.ttc
+ license noto-cjk-LICENSE 6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2 https://raw.githubusercontent.com/notofonts/noto-cjk/Sans2.004/LICENSE
++
++# Arabic: Noto Sans Arabic builds its letters from parts that WebKit places off the line.
++font Almarai-Regular.ttf 5b5cad33c8e5922083728d271cdcda91f96ba291f1307eccc4f4ef732dc19622 https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/almarai/Almarai-Regular.ttf
++font Almarai-Bold.ttf 06401391b5b39fbcf2bc0c6a6e03faf992435e7b011183a1861737e913af8613 https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/almarai/Almarai-Bold.ttf
++license almarai-LICENSE 142e053c374dd465a92bd7378116b517e344dbc662361308130fc2566db30c2a https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/almarai/OFL.txt
 diff --git a/scripts/ps5/fonts/stage-fonts.sh b/scripts/ps5/fonts/stage-fonts.sh
-index 0044b29..b4c3b3d 100755
+index 0044b29..83bb1a7 100755
 --- a/scripts/ps5/fonts/stage-fonts.sh
 +++ b/scripts/ps5/fonts/stage-fonts.sh
-@@ -108,9 +108,9 @@ done < "${LOCK}"
+@@ -57,6 +57,7 @@ license_name() {
+     case "$1" in
+         notofonts.github.io-LICENSE) echo "Noto-fonts-OFL-1.1.txt" ;;
+         noto-emoji-LICENSE) echo "Noto-Color-Emoji-OFL-1.1.txt" ;;
++        almarai-LICENSE) echo "Almarai-OFL-1.1.txt" ;;
+         noto-cjk-LICENSE) echo "Noto-Sans-CJK-OFL-1.1.txt" ;;
+         *) die "no license name for $1" ;;
+     esac
+@@ -108,9 +109,9 @@ done < "${LOCK}"
  # aliases bind "same" (as strong as the requested name) and the catch-all
  # binds "strong". Each <alias> tests a single family: aliases listing several
  # families did not take effect for all of them.
 -SANS=("Noto Sans" "Liberation Sans" "DejaVu Sans" "Noto Sans CJK SC" "Noto Color Emoji")
 -SERIF=("Noto Serif" "Liberation Serif" "DejaVu Serif" "Noto Sans CJK SC" "Noto Color Emoji")
 -MONO=("Liberation Mono" "Noto Sans Mono" "DejaVu Sans Mono" "Noto Sans Mono CJK SC" "Noto Color Emoji")
-+SANS=("Noto Sans" "Noto Sans Arabic" "Liberation Sans" "DejaVu Sans" "Noto Sans CJK SC" "Noto Color Emoji")
-+SERIF=("Noto Serif" "Noto Sans Arabic" "Liberation Serif" "DejaVu Serif" "Noto Sans CJK SC" "Noto Color Emoji")
-+MONO=("Liberation Mono" "Noto Sans Mono" "DejaVu Sans Mono" "Noto Sans Arabic" "Noto Sans Mono CJK SC" "Noto Color Emoji")
++SANS=("Noto Sans" "Almarai" "Noto Sans Arabic" "Liberation Sans" "DejaVu Sans" "Noto Sans CJK SC" "Noto Color Emoji")
++SERIF=("Noto Serif" "Almarai" "Noto Sans Arabic" "Liberation Serif" "DejaVu Serif" "Noto Sans CJK SC" "Noto Color Emoji")
++MONO=("Liberation Mono" "Noto Sans Mono" "DejaVu Sans Mono" "Almarai" "Noto Sans Arabic" "Noto Sans Mono CJK SC" "Noto Color Emoji")
  EMOJI=("Noto Color Emoji")
  
  # alias <family> <preferred>...: one alias block for one requested family.
@@ -311,7 +328,7 @@ index 1015e4f..02e2ea5 100644
    WebKitUserContentManager* content_manager_ = nullptr;
    WebKitWebView* view_ = nullptr;
 diff --git a/src/frontend/host-gtk/host_app.cpp b/src/frontend/host-gtk/host_app.cpp
-index 4f4377d..4800ca8 100644
+index 4f4377d..8376df6 100644
 --- a/src/frontend/host-gtk/host_app.cpp
 +++ b/src/frontend/host-gtk/host_app.cpp
 @@ -4,10 +4,13 @@
@@ -346,7 +363,7 @@ index 4f4377d..4800ca8 100644
    gtk_window_set_default_size(window_, options_.width, options_.height);
    gtk_window_set_decorated(window_, FALSE);
    gtk_window_set_resizable(window_, FALSE);
-@@ -178,21 +181,79 @@ void HostApp::build_chrome_view(const std::string& chrome_dir) {
+@@ -178,21 +181,86 @@ void HostApp::build_chrome_view(const std::string& chrome_dir) {
    webkit_web_view_load_uri(chrome_view_, full.c_str());
  }
  
@@ -368,7 +385,8 @@ index 4f4377d..4800ca8 100644
 +  }
 +  const std::string settings = page_.config.page_script_config();
 +  page_.scripts = {settings + read_text(chrome_dir + "/declutter.js"),
-+                   settings + read_text(chrome_dir + "/youtube.js")};
++                   settings + read_text(chrome_dir + "/youtube.js"),
++                   settings + read_text(chrome_dir + "/youtube-light.js")};
 +
 +  // The same rules as on the console, compiled by the same WebKit compiler.
 +  const std::string rules = lumen::join_rule_arrays(
@@ -424,7 +442,13 @@ index 4f4377d..4800ca8 100644
 +  config.downloads = downloads_.get();
    config.user_agent = options_.user_agent;
 -  config.language = options_.language;
-+  config.language = options_.language.empty() ? page_.config.language : options_.language;
++  config.language_auto = options_.language.empty() && page_.config.language == "auto";
++  const char* lang = std::getenv("LANG");
++  const std::string system = lumen::known_language(lang ? lang : "");
++  config.system_language = system.empty() ? "en" : system;
++  config.language = !options_.language.empty()  ? options_.language
++                    : config.language_auto      ? config.system_language
++                                                : page_.config.language;
    if (file_exists(chrome_dir + "/diag.html")) {
      gchar* diag = g_filename_to_uri((chrome_dir + "/diag.html").c_str(), nullptr, nullptr);
      if (diag) {
@@ -579,7 +603,7 @@ index a197c86..35d2d74 100644
    std::string sponsorblock_js_;
  
 diff --git a/src/frontend/ps5/ps5_app.cpp b/src/frontend/ps5/ps5_app.cpp
-index 5fe9660..8d82ccf 100644
+index 5fe9660..be67ba3 100644
 --- a/src/frontend/ps5/ps5_app.cpp
 +++ b/src/frontend/ps5/ps5_app.cpp
 @@ -7,6 +7,8 @@
@@ -626,24 +650,36 @@ index 5fe9660..8d82ccf 100644
  // Milliseconds since `start` (an SDL_GetPerformanceCounter() value).
  double ms_since(std::uint64_t start) {
    static const double ms_per_tick = 1000.0 / static_cast<double>(SDL_GetPerformanceFrequency());
-@@ -238,12 +261,25 @@ int Ps5App::run() {
+@@ -238,12 +261,37 @@ int Ps5App::run() {
    }
  
    storage_ = std::make_unique<core::FileStorage>(kBaseDir);
-+  // First start: the packaged config.json becomes the user's own copy.
-+  if (!storage_->read("config")) {
++  // First start: the packaged config.json becomes the user's own copy. A file
++  // from an older version is upgraded, and kept beside it.
++  {
 +    const char* title_chrome_dir = std::getenv("PROSPEROWEB_CHROME_DIR");
 +    const std::string shipped = ui_view(title_chrome_dir && title_chrome_dir[0]
 +                                            ? std::string(title_chrome_dir)
 +                                            : std::string(kBaseDir) + "/chrome") +
 +                                "/config.default.json";
-+    if (const std::string text = read_text(shipped); !text.empty()) {
++    const std::string packaged = read_text(shipped);
++    const auto current = storage_->read("config");
++    if (!current && !packaged.empty()) {
 +      log_printf("config: first start, %s copied to %s/config.json", shipped.c_str(), kBaseDir);
-+      storage_->write("config", text);
++      storage_->write("config", packaged);
++    } else if (current) {
++      const auto upgraded = lumen::upgrade_config(
++          nlohmann::ordered_json::parse(*current, nullptr, false),
++          nlohmann::ordered_json::parse(packaged, nullptr, false));
++      if (upgraded.is_object() && storage_->write("config-v1", *current)) {
++        log_printf("config: upgraded to version %d, the old file is config-v1.json",
++                   lumen::kConfigVersion);
++        storage_->write("config", upgraded.dump(2));
++      }
 +    }
 +  }
    config_ = Ps5Config::load(*storage_);
-+  display::set_pointer_colour(parse_colour(config_.lumen.theme, "accent", 0x38BDF8));
++  display::set_pointer_colour(parse_colour(config_.lumen.theme, "accent", 0x8B5CF6));
    width_ = config_.width;
    height_ = config_.height;
  
@@ -653,7 +689,7 @@ index 5fe9660..8d82ccf 100644
                               SDL_WINDOWPOS_UNDEFINED, width_, height_, 0);
    if (!window_) {
      log_printf("SDL_CreateWindow failed: %s", SDL_GetError());
-@@ -282,7 +318,7 @@ int Ps5App::run() {
+@@ -282,7 +330,7 @@ int Ps5App::run() {
                                             core::kGamepadKeyBridgeScript,
                                             kInputTraceScript};
    factory_ = std::make_unique<Ps5EngineFactory>(kBaseDir, user_scripts,
@@ -662,7 +698,7 @@ index 5fe9660..8d82ccf 100644
    log_line("WebKit: context and data store created");
    mark_splash_stage(kSplashWebKit);
  
-@@ -349,7 +385,12 @@ int Ps5App::run() {
+@@ -349,12 +397,24 @@ int Ps5App::run() {
    shell::ShellController::Config cfg;
    cfg.width = width_;
    cfg.height = height_;
@@ -676,7 +712,19 @@ index 5fe9660..8d82ccf 100644
    // The compositor draws the pointer (display/pointer.h): moving it never
    // repaints the chrome view.
    cfg.native_pointer = true;
-@@ -386,6 +427,17 @@ int Ps5App::run() {
+   cfg.user_agent = config_.user_agent;
+   cfg.language = config_.language;
++  cfg.language_auto = config_.language_auto;
++  cfg.system_language = system_interface_language();
++  cfg.on_language_changed = [this](const std::string& choice) {
++    if (!Ps5Config::save_language(*storage_, choice)) {
++      log_line("config: could not save the language");
++    }
++  };
+   cfg.diagnostics_url = "file://" + chrome_dir + "/diag.html";
+   cfg.addons = config_.addons;
+   cfg.addons_backend = addons_.get();
+@@ -386,6 +446,18 @@ int Ps5App::run() {
    // wire the refresh-done callback back into the shell menu.
    addons_->set_on_filters_updated(
        [this](std::int64_t when) { controller_->on_filters_updated(when); });
@@ -689,12 +737,13 @@ index 5fe9660..8d82ccf 100644
 +    const std::string page_config = config_.lumen.page_script_config();
 +    addons_->set_lumen(rules, !config_.lumen.full_lists,
 +                       {page_config + read_text(dir + "/declutter.js"),
-+                        page_config + read_text(dir + "/youtube.js")});
++                        page_config + read_text(dir + "/youtube.js"),
++                   page_config + read_text(dir + "/youtube-light.js")});
 +  }
    addons_->start();
    // The hardware decoder only now, and off this thread (ps5_hwdec.h).
    hwdec_startup_done();
-@@ -425,7 +477,7 @@ void Ps5App::draw_splash() {
+@@ -425,7 +497,7 @@ void Ps5App::draw_splash() {
    std::string error;
    const int title_px = std::max(24, surface->h * 96 / 1080);
    const int subtitle_px = std::max(12, surface->h * 30 / 1080);
@@ -703,7 +752,7 @@ index 5fe9660..8d82ccf 100644
                      render_splash_text(font, "Loading…", subtitle_px, splash_subtitle_, error);
    if (!text) {
      splash_title_ = {};
-@@ -549,14 +601,14 @@ void Ps5App::render_loader_missing(SDL_Surface* surface) {
+@@ -549,14 +621,14 @@ void Ps5App::render_loader_missing(SDL_Surface* surface) {
    std::string error;
    display::GrayImage l1, l2, l3, l4;
    if (state == 2) {
@@ -755,15 +804,43 @@ index 525d51d..57b187b 100644
  }
  
 diff --git a/src/frontend/ps5/ps5_config.cpp b/src/frontend/ps5/ps5_config.cpp
-index 24f931c..38d1d90 100644
+index 24f931c..acfecb1 100644
 --- a/src/frontend/ps5/ps5_config.cpp
 +++ b/src/frontend/ps5/ps5_config.cpp
-@@ -51,6 +51,14 @@ Ps5Config Ps5Config::load(core::Storage& storage) {
+@@ -8,8 +8,26 @@
+ 
+ #include "prosperoweb/core/storage.h"
+ 
++#include "lumen/strings.h"
++#include "ps5_log.h"
++
++#if PROSPEROWEB_NATIVE_TITLE
++extern "C" int sceSystemServiceParamGetInt(int param, int* value);
++#endif
++
+ namespace prosperoweb::frontend {
+ 
++std::string system_interface_language() {
++  int value = 1;  // English
++#if PROSPEROWEB_NATIVE_TITLE
++  constexpr int kParamLanguage = 1;  // SCE_SYSTEM_SERVICE_PARAM_ID_LANG
++  const int rc = sceSystemServiceParamGetInt(kParamLanguage, &value);
++  log_printf("language: console %d (rc %#x)", value, static_cast<unsigned>(rc));
++  if (rc != 0) value = 1;
++#endif
++  return lumen::language_from_system(value);
++}
++
+ Ps5Config Ps5Config::load(core::Storage& storage) {
+   Ps5Config cfg;
+   // The native title's own chrome (main() sets it); config.json still wins.
+@@ -51,6 +69,15 @@ Ps5Config Ps5Config::load(core::Storage& storage) {
      cfg.natural_scroll = it->get<bool>();
    }
    cfg.addons = core::AddonsConfig::from_config_root(doc);
 +  cfg.lumen = lumen::Config::from_json(doc);
-+  cfg.language = cfg.lumen.language;
++  cfg.language_auto = cfg.lumen.language == "auto";
++  cfg.language = cfg.language_auto ? system_interface_language() : cfg.lumen.language;
 +  cfg.addons.sponsorblock.enabled = cfg.lumen.youtube_skip_sponsors;
 +  if (auto it = doc.find("adblock"); it != doc.end() && it->is_object()) {
 +    if (auto on = it->find("enabled"); on != it->end() && on->is_boolean()) {
@@ -773,7 +850,7 @@ index 24f931c..38d1d90 100644
  
    return cfg;
  }
-@@ -58,13 +66,16 @@ Ps5Config Ps5Config::load(core::Storage& storage) {
+@@ -58,13 +85,16 @@ Ps5Config Ps5Config::load(core::Storage& storage) {
  namespace {
  // Read config.json, apply `mutate` to its root object (preserving every other
  // key), and write it back. Returns false on write failure.
@@ -795,7 +872,7 @@ index 24f931c..38d1d90 100644
    }
    mutate(doc);
    return storage.write("config", doc.dump(2));
-@@ -72,11 +83,16 @@ bool update_config(core::Storage& storage, const std::function<void(nlohmann::js
+@@ -72,11 +102,20 @@ bool update_config(core::Storage& storage, const std::function<void(nlohmann::js
  }  // namespace
  
  bool Ps5Config::save_addons(core::Storage& storage, const core::AddonsConfig& addons) {
@@ -806,6 +883,10 @@ index 24f931c..38d1d90 100644
 +      block["enabled"] = addons.adblock.enabled;
 +    }
 +  });
++}
++
++bool Ps5Config::save_language(core::Storage& storage, const std::string& language) {
++  return update_config(storage, [&](nlohmann::ordered_json& doc) { doc["language"] = language; });
  }
  
  bool Ps5Config::save_natural_scroll(core::Storage& storage, bool natural_scroll) {
@@ -815,7 +896,7 @@ index 24f931c..38d1d90 100644
  
  }  // namespace prosperoweb::frontend
 diff --git a/src/frontend/ps5/ps5_config.h b/src/frontend/ps5/ps5_config.h
-index a816fdc..44cc14b 100644
+index a816fdc..fd95e2b 100644
 --- a/src/frontend/ps5/ps5_config.h
 +++ b/src/frontend/ps5/ps5_config.h
 @@ -5,6 +5,7 @@
@@ -826,19 +907,24 @@ index a816fdc..44cc14b 100644
  #include "prosperoweb/core/addons_config.h"
  
  namespace prosperoweb::core {
-@@ -20,9 +21,9 @@ inline constexpr const char* kDefaultUserAgent =
+@@ -19,10 +20,14 @@ inline constexpr const char* kDefaultUserAgent =
+     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 "
      "(KHTML, like Gecko) Version/17.5 Safari/605.1.15";
  
++// The interface language for the console's own language setting.
++std::string system_interface_language();
++
  struct Ps5Config {
 -  std::string home_url = "https://duckduckgo.com/";
 +  std::string home_url;  // empty: the start page, home.html beside chrome.html
    std::string user_agent = kDefaultUserAgent;
 -  std::string language = "en";  // "en" or "ru"
-+  std::string language = "ar";  // "ar" or "en"
++  std::string language = "en";  // the resolved interface language
++  bool language_auto = true;    // config.json says "auto"
    // Directory where chrome.html and its assets are installed, as the
    // WebProcess sees it. PROSPEROWEB_CHROME_DIR (the native title's
    // <title>/data/chrome) replaces the default.
-@@ -37,6 +38,8 @@ struct Ps5Config {
+@@ -37,6 +42,8 @@ struct Ps5Config {
    bool natural_scroll = false;
    // Bundled add-ons (ad blocker, SponsorBlock); defaults when absent.
    core::AddonsConfig addons;
@@ -847,6 +933,14 @@ index a816fdc..44cc14b 100644
  
    // Reads "config" from storage (JSON). Missing or invalid keys keep the
    // defaults. Never throws.
+@@ -48,6 +55,7 @@ struct Ps5Config {
+ 
+   // Writes the "natural_scroll" boolean into config.json, preserving every
+   // other key. Returns false on write failure. Never throws.
++  static bool save_language(core::Storage& storage, const std::string& language);
+   static bool save_natural_scroll(core::Storage& storage, bool natural_scroll);
+ };
+ 
 diff --git a/src/frontend/ps5/ps5_engine_view.cpp b/src/frontend/ps5/ps5_engine_view.cpp
 index 5931c03..fb58766 100644
 --- a/src/frontend/ps5/ps5_engine_view.cpp
@@ -1011,7 +1105,7 @@ index 112988f..a037a88 100644
    WKWebsiteDataStoreRef data_store_ = nullptr;
    std::vector<std::string> user_scripts_;
 diff --git a/src/frontend/ps5/wk_web_view.cpp b/src/frontend/ps5/wk_web_view.cpp
-index dccd889..11dc9b5 100644
+index dccd889..fd5087c 100644
 --- a/src/frontend/ps5/wk_web_view.cpp
 +++ b/src/frontend/ps5/wk_web_view.cpp
 @@ -20,6 +20,9 @@
@@ -1075,17 +1169,23 @@ index dccd889..11dc9b5 100644
    auto& cb = self_of(ci)->callbacks();
    if (cb.load_started) {
      cb.load_started();
-@@ -208,6 +253,9 @@ void nav_did_finish(WKPageRef, WKNavigationRef, WKTypeRef, const void* ci) {
+@@ -208,6 +253,15 @@ void nav_did_finish(WKPageRef, WKNavigationRef, WKTypeRef, const void* ci) {
  
  void nav_did_fail(WKPageRef page, WKNavigationRef, WKErrorRef error,
                    WKTypeRef, const void* ci) {
 +  if (self_of(ci)->consume_download_failure()) {
 +    return;  // stopped by nav_decide_response(), not an error
 +  }
++  // Another navigation took over, as when a page redirects while it loads
++  // (API::Error::Network::Cancelled): not an error either.
++  constexpr int kCancelled = 302;
++  if (error && WKErrorGetErrorCode(error) == kCancelled) {
++    return;
++  }
    auto& cb = self_of(ci)->callbacks();
    if (!cb.load_failed) {
      return;
-@@ -271,7 +319,8 @@ WKPageRef ui_create_new_page(WKPageRef, WKPageConfigurationRef,
+@@ -271,7 +325,8 @@ WKPageRef ui_create_new_page(WKPageRef, WKPageConfigurationRef,
        std::string url = consume_wk_url(WKURLRequestCopyURL(req));
        WKRelease(req);
        if (!url.empty()) {
@@ -1095,7 +1195,7 @@ index dccd889..11dc9b5 100644
        }
      }
    }
-@@ -485,7 +534,9 @@ WkWebView::WkWebView(WKContextRef context, WKWebsiteDataStoreRef data_store,
+@@ -485,7 +540,9 @@ WkWebView::WkWebView(WKContextRef context, WKWebsiteDataStoreRef data_store,
      WKPreferencesSetDefaultFontSize(preferences_, 16);
      WKPreferencesSetDefaultFixedFontSize(preferences_, 13);
    }
@@ -1106,7 +1206,7 @@ index dccd889..11dc9b5 100644
  
    WKPageConfigurationRef config = WKPageConfigurationCreate();
    WKPageConfigurationSetContext(config, context);
-@@ -516,6 +567,7 @@ WkWebView::WkWebView(WKContextRef context, WKWebsiteDataStoreRef data_store,
+@@ -516,6 +573,7 @@ WkWebView::WkWebView(WKContextRef context, WKWebsiteDataStoreRef data_store,
    WKPageNavigationClientV0 nav_client{};
    nav_client.base.version = 0;
    nav_client.base.clientInfo = this;
@@ -1114,7 +1214,7 @@ index dccd889..11dc9b5 100644
    nav_client.didStartProvisionalNavigation = &nav_did_start;
    nav_client.didFinishNavigation = &nav_did_finish;
    nav_client.didFailNavigation = &nav_did_fail;
-@@ -682,6 +734,8 @@ void WkWebView::key(std::uint32_t keysym, std::uint32_t wk_modifiers,
+@@ -682,6 +740,8 @@ void WkWebView::key(std::uint32_t keysym, std::uint32_t wk_modifiers,
    WKPageHandleKeyboardEvent(page_, e);
  }
  
@@ -1176,7 +1276,7 @@ index 7540715..e9e0954 100644
    static void s_needs_display(WKViewRef, WKRect, const void*);
    static void s_enter_fullscreen(WKViewRef, const void*);
 diff --git a/src/ps5/display/pointer.cpp b/src/ps5/display/pointer.cpp
-index 42d70e6..53a987b 100644
+index 42d70e6..438b874 100644
 --- a/src/ps5/display/pointer.cpp
 +++ b/src/ps5/display/pointer.cpp
 @@ -21,6 +21,9 @@ constexpr float kOutline = 2.0f;
@@ -1185,7 +1285,7 @@ index 42d70e6..53a987b 100644
  constexpr float kShadowBlur = 6.0f;
 +constexpr float kGlow = 13.0f;
 +
-+std::uint32_t g_accent = 0x38BDF8;
++std::uint32_t g_accent = 0x8B5CF6;
  
  struct Rgba {
    float r = 0, g = 0, b = 0, a = 0;  // premultiplied
@@ -1277,25 +1377,30 @@ index caf9b29..7b238cf 100644
  
  class EngineFactory {
 diff --git a/src/shell/include/prosperoweb/shell/shell_controller.h b/src/shell/include/prosperoweb/shell/shell_controller.h
-index 8e29900..60f76d3 100644
+index 8e29900..a40a580 100644
 --- a/src/shell/include/prosperoweb/shell/shell_controller.h
 +++ b/src/shell/include/prosperoweb/shell/shell_controller.h
-@@ -12,6 +12,9 @@
+@@ -12,6 +12,10 @@
  
  #include <nlohmann/json.hpp>
  
 +#include "lumen/config.h"
 +#include "lumen/downloads.h"
++#include "lumen/strings.h"
 +
  #include "prosperoweb/core/addons_config.h"
  #include "prosperoweb/core/bookmarks.h"
  #include "prosperoweb/core/drm_policy.h"
-@@ -63,7 +66,11 @@ class ShellController {
+@@ -63,7 +67,15 @@ class ShellController {
      int height = 1080;
      std::string home_url = "about:blank";
      std::string user_agent;
 -    std::string language = "en";  // "en" or "ru"
-+    std::string language = "en";  // "en", "ar" or "ru"
++    std::string language = "en";  // a code of lumen::kLanguages
++    bool language_auto = false;          // language follows the console
++    std::string system_language = "en";  // the console's
++    // The user chose another one: a code, or "auto". Persist it.
++    std::function<void(const std::string&)> on_language_changed;
 +    // Theme, shortcuts, pop-up policy and so on, from config.json.
 +    lumen::Config lumen;
 +    // Saves files in the background; nullptr disables downloads.
@@ -1303,7 +1408,16 @@ index 8e29900..60f76d3 100644
      // Input/feature probe page, offered as "Diagnostics" in the main menu
      // (opens in a new tab); no menu item when empty.
      std::string diagnostics_url;
-@@ -177,6 +184,11 @@ class ShellController {
+@@ -96,7 +108,7 @@ class ShellController {
+ 
+   enum class Focus : std::uint8_t { Page, Chrome, Osk, Menu, Notice };
+   enum class OskTarget : std::uint8_t { Address, Page };
+-  enum class MenuSection : std::uint8_t { Main, Bookmarks, History, Adblock, SponsorBlock };
++  enum class MenuSection : std::uint8_t { Main, Bookmarks, History, Adblock, SponsorBlock, Language };
+ 
+   ShellController(EngineFactory& factory, ChromeUi& chrome, core::Storage& storage,
+                   Config config);
+@@ -177,6 +189,11 @@ class ShellController {
    // Renders the chrome now, regardless of the dirty flag.
    void render_now();
  
@@ -1315,7 +1429,7 @@ index 8e29900..60f76d3 100644
    // Introspection (frontends and tests).
    Focus focus() const { return focus_; }
    core::Mode mode() const;
-@@ -193,8 +205,8 @@ class ShellController {
+@@ -193,8 +210,8 @@ class ShellController {
    bool pointer_visible() const;
    // The cursor the active page last asked for.
    PageCursor page_cursor() const;
@@ -1326,7 +1440,7 @@ index 8e29900..60f76d3 100644
    // content_top()) and page coordinates are window coordinates minus this.
    int content_top() const;
    EngineView* active_view();
-@@ -218,6 +230,9 @@ class ShellController {
+@@ -218,6 +235,9 @@ class ShellController {
      std::unique_ptr<EngineView> view;
      bool loaded = false;  // a URL was sent to the view
      PageCursor cursor = PageCursor::Pointer;
@@ -1336,7 +1450,7 @@ index 8e29900..60f76d3 100644
    };
  
    struct Notice {
-@@ -251,6 +266,7 @@ class ShellController {
+@@ -251,6 +271,7 @@ class ShellController {
      std::string label;
      std::string url;
      std::function<void()> run;
@@ -1344,7 +1458,7 @@ index 8e29900..60f76d3 100644
    };
  
    // Engine callbacks (per tab).
-@@ -263,7 +279,9 @@ class ShellController {
+@@ -263,7 +284,9 @@ class ShellController {
    void on_fullscreen_entered(std::uint64_t id);
    void on_fullscreen_exited(std::uint64_t id);
    void on_script_message(std::uint64_t id, const std::string& json);
@@ -1355,7 +1469,7 @@ index 8e29900..60f76d3 100644
    void on_text_input_focused(std::uint64_t id, bool focused);
    void on_cursor_changed(std::uint64_t id, PageCursor cursor);
  
-@@ -286,6 +304,21 @@ class ShellController {
+@@ -286,6 +309,23 @@ class ShellController {
    void apply_geometry();
    void sync_visibility();
  
@@ -1364,7 +1478,9 @@ index 8e29900..60f76d3 100644
 +  void home_call(const std::string& call);
 +  void push_home();
 +  void go_home();
-+  const char* tr(const char* ar, const char* en) const;
++  const char* tr(lumen::Text id) const;
++  std::string language_name(const std::string& code) const;
++  void set_language(const std::string& choice);
 +  void show_toast(std::string text);
 +  // Zoom.
 +  float target_zoom(std::uint64_t id, const TabEntry& entry) const;
@@ -1377,7 +1493,7 @@ index 8e29900..60f76d3 100644
    // Input helpers.
    void click_at_pointer();
    // The pad's button on the page: mouse down now, up on release.
-@@ -369,6 +402,19 @@ class ShellController {
+@@ -369,6 +409,19 @@ class ShellController {
    std::optional<FocusedField> focused_field_;
    std::optional<TextRequest> text_request_;
    bool menu_open_ = false;
@@ -1398,7 +1514,7 @@ index 8e29900..60f76d3 100644
    std::vector<MenuItem> menu_items_;
    std::size_t menu_selected_ = 0;
 diff --git a/src/shell/shell_controller.cpp b/src/shell/shell_controller.cpp
-index 044076a..ffe1172 100644
+index 044076a..f0f2693 100644
 --- a/src/shell/shell_controller.cpp
 +++ b/src/shell/shell_controller.cpp
 @@ -6,6 +6,7 @@
@@ -1409,11 +1525,13 @@ index 044076a..ffe1172 100644
  #include "prosperoweb/core/url_normalizer.h"
  
  namespace prosperoweb::shell {
-@@ -40,6 +41,36 @@ bool is_internal_url(const std::string& url) {
+@@ -40,6 +41,34 @@ bool is_internal_url(const std::string& url) {
    return url.empty() || url.starts_with("about:") || url.starts_with("file:");
  }
  
 +// Timings match the CSS transitions in ui/chrome/chrome.css.
++using lumen::Text;
++
 +constexpr float kPanelCloseSeconds = 0.05f;
 +constexpr float kPeekSeconds = 1.4f;
 +constexpr float kToastSeconds = 2.6f;
@@ -1421,10 +1539,6 @@ index 044076a..ffe1172 100644
 +constexpr float kRingDoneSeconds = 3.0f;
 +constexpr float kPollSeconds = 0.25f;
 +constexpr float kZoomStepSeconds = 0.15f;
-+
-+constexpr const char* kDrmAr =
-+    "هذا الموقع يطلب تشغيل فيديو محمي (DRM). المتصفح لا يحتوي على وحدة فك الحماية، "
-+    "لذلك لن تعمل الفيديوهات المحمية هنا.";
 +
 +// A string member, or "". Pages can post anything: a wrong type must not throw.
 +std::string text_of(const json& message, const char* key) {
@@ -1446,7 +1560,7 @@ index 044076a..ffe1172 100644
  const char* focus_name(ShellController::Focus focus) {
    switch (focus) {
      case ShellController::Focus::Page: return "page";
-@@ -118,7 +149,12 @@ class ShellController::TabClient final : public EngineViewClient {
+@@ -118,7 +147,12 @@ class ShellController::TabClient final : public EngineViewClient {
    void script_message(const std::string& json_text) override {
      owner_.on_script_message(id_, json_text);
    }
@@ -1460,7 +1574,7 @@ index 044076a..ffe1172 100644
    void text_input_focused(bool focused) override { owner_.on_text_input_focused(id_, focused); }
    void cursor_changed(PageCursor cursor) override { owner_.on_cursor_changed(id_, cursor); }
  
-@@ -152,11 +188,17 @@ ShellController::~ShellController() {
+@@ -152,11 +186,17 @@ ShellController::~ShellController() {
  void ShellController::start() {
    session_.load_history(history_);
    session_.load_bookmarks(bookmarks_);
@@ -1482,18 +1596,18 @@ index 044076a..ffe1172 100644
    apply_geometry();
    render_now();
  }
-@@ -228,9 +270,7 @@ EngineView* ShellController::active_view() {
+@@ -228,9 +268,7 @@ EngineView* ShellController::active_view() {
  
  std::optional<std::uint64_t> ShellController::open_tab(const std::string& url, bool load_now) {
    if (tabs_.full()) {
 -    show_notice({"error", "Tab limit reached",
 -                 "Close a tab before opening a new one (at most " +
 -                     std::to_string(core::TabManager::kMaxTabs) + " tabs)."});
-+    show_toast(tr("أغلق تبويباً أولاً، الحد الأقصى 8", "Close a tab first (8 at most)"));
++    show_toast(tr(Text::TabLimit));
      return std::nullopt;
    }
    const auto id = tabs_.open(url);
-@@ -336,7 +376,7 @@ void ShellController::apply_geometry() {
+@@ -336,7 +374,7 @@ void ShellController::apply_geometry() {
  }
  
  void ShellController::navigate(const std::string& input) {
@@ -1502,20 +1616,19 @@ index 044076a..ffe1172 100644
    const auto id = tabs_.active_id();
    if (!id) {
      open_tab(url, true);
-@@ -352,9 +392,9 @@ void ShellController::load_in_tab(std::uint64_t id, const std::string& url) {
+@@ -352,9 +390,8 @@ void ShellController::load_in_tab(std::uint64_t id, const std::string& url) {
      pending_nav_ = PendingNavigation{id, url};
      tabs_.update_url(id, url);
      show_notice({"drm",
 -                 language() == core::Language::Ru ? "Защищённое видео не поддерживается"
 -                                                  : "Protected video is not supported",
 -                 std::string(core::DrmPolicy::notice_text(language()))});
-+                 tr("الفيديو المحمي غير مدعوم", "Protected video is not supported"),
-+                 config_.language == "ar" ? std::string(kDrmAr)
-+                                          : std::string(core::DrmPolicy::notice_text(language()))});
++                 tr(Text::DrmShort),
++                 tr(Text::DrmLong)});
      return;
    }
    load_in_tab_now(id, url);
-@@ -373,6 +413,9 @@ void ShellController::load_in_tab_now(std::uint64_t id, const std::string& url)
+@@ -373,6 +410,9 @@ void ShellController::load_in_tab_now(std::uint64_t id, const std::string& url)
  // Engine callbacks
  
  void ShellController::on_url_changed(std::uint64_t id, const std::string& url) {
@@ -1525,7 +1638,7 @@ index 044076a..ffe1172 100644
    if (tabs_.update_url(id, url)) {
      mark_dirty();
      mark_session_dirty();
-@@ -394,6 +437,13 @@ void ShellController::on_load_started(std::uint64_t id) {
+@@ -394,6 +434,13 @@ void ShellController::on_load_started(std::uint64_t id) {
  
  void ShellController::on_load_finished(std::uint64_t id) {
    tabs_.set_loading(id, false);
@@ -1539,16 +1652,16 @@ index 044076a..ffe1172 100644
    if (const auto* tab = tabs_.find(id); tab && !is_internal_url(tab->url)) {
      history_.add(tab->url, tab->title, now());
    }
-@@ -405,7 +455,7 @@ void ShellController::on_load_failed(std::uint64_t id, const std::string& url,
+@@ -405,7 +452,7 @@ void ShellController::on_load_failed(std::uint64_t id, const std::string& url,
                                       const std::string& error) {
    tabs_.set_loading(id, false);
    if (tabs_.active_id() == id) {
 -    show_notice({"error", "Could not load the page", url + "\n" + error});
-+    show_notice({"error", tr("تعذّر فتح الصفحة", "Could not load the page"), url + "\n" + error});
++    show_notice({"error", tr(Text::LoadFailed), url + "\n" + error});
    }
    mark_dirty();
  }
-@@ -453,13 +503,13 @@ void ShellController::on_script_message(std::uint64_t id, const std::string& tex
+@@ -453,13 +500,13 @@ void ShellController::on_script_message(std::uint64_t id, const std::string& tex
    if (!msg.is_object()) {
      return;
    }
@@ -1564,7 +1677,7 @@ index 044076a..ffe1172 100644
        if (const auto it = msg.find("value"); it != msg.end() && it->is_string()) {
          field.value = it->get<std::string>();
        }
-@@ -467,21 +517,252 @@ void ShellController::on_script_message(std::uint64_t id, const std::string& tex
+@@ -467,21 +514,252 @@ void ShellController::on_script_message(std::uint64_t id, const std::string& tex
      }
      return;
    }
@@ -1589,12 +1702,10 @@ index 044076a..ffe1172 100644
 -                                                  : "Protected video is not supported",
 -                 std::string(core::DrmPolicy::notice_text(language()))});
 +    // Many ordinary players only probe for DRM: a passing note, not a dialog.
-+    show_toast(tr("الفيديو المحمي (DRM) غير مدعوم", "Protected (DRM) video is not supported"));
-   }
- }
- 
--void ShellController::on_new_window(std::uint64_t /*id*/, const std::string& url) {
--  open_tab(url.empty() ? std::string("about:blank") : url, true);
++    show_toast(tr(Text::DrmShort));
++  }
++}
++
 +void ShellController::on_new_window(std::uint64_t id, const std::string& url, bool link_click) {
 +  const auto* opener = tabs_.find(id);
 +  // Only the page in front may open tabs, and only what the policy allows.
@@ -1613,7 +1724,7 @@ index 044076a..ffe1172 100644
 +  }
 +  config_.downloads->start(request);
 +  poll_left_ = 0.0f;
-+  show_toast(std::string(tr("بدأ التحميل: ", "Downloading: ")) +
++  show_toast(std::string(tr(Text::Downloading)) + ": " +
 +             lumen::safe_file_name(request.suggested_name, request.url));
 +  // A link that opened a tab just for the file leaves nothing to look at.
 +  const auto it = entries_.find(id);
@@ -1625,9 +1736,7 @@ index 044076a..ffe1172 100644
 +// ---------------------------------------------------------------------------
 +// Start page, zoom and small overlays
 +
-+const char* ShellController::tr(const char* ar, const char* en) const {
-+  return config_.language == "ar" ? ar : en;
-+}
++const char* ShellController::tr(lumen::Text id) const { return lumen::text(config_.language, id); }
 +
 +bool ShellController::is_home_url(const std::string& url) const {
 +  return !config_.home_url.empty() && url.substr(0, url.find('#')) == config_.home_url;
@@ -1654,7 +1763,7 @@ index 044076a..ffe1172 100644
 +  json shortcuts = json::array();
 +  for (const auto& s : config_.lumen.shortcuts) {
 +    shortcuts.push_back(
-+        {{"title", s.title}, {"subtitle", s.subtitle}, {"icon", s.icon}, {"url", s.url}, {"zoom", s.zoom}});
++        {{"id", s.id}, {"title", s.title}, {"subtitle", s.subtitle}, {"icon", s.icon}, {"url", s.url}, {"zoom", s.zoom}});
 +  }
 +  json favorites = json::array();
 +  for (const auto& b : bookmarks_.list()) {
@@ -1696,6 +1805,8 @@ index 044076a..ffe1172 100644
 +    push_home();
 +  } else if (action == "search") {
 +    request_text_entry(OskTarget::Address);
++  } else if (action == "open_search") {
++    navigate(config_.lumen.search_home());
 +  } else if (action == "open" && !url.empty()) {
 +    if (const auto id = tabs_.active_id()) {
 +      const auto zoom = msg.find("zoom");
@@ -1750,7 +1861,7 @@ index 044076a..ffe1172 100644
 +                   ? 0.0f
 +                   : std::clamp(std::round((target_zoom(*id, entry) + delta) * 20.0f) / 20.0f, 0.5f,
 +                                3.0f);
-+  show_toast(std::string(tr("التكبير ", "Zoom ")) +
++  show_toast(std::string(tr(Text::Zoom)) + " " +
 +             std::to_string(static_cast<int>(std::lround(zoom() * 100.0f))) + "%");
 +}
 +
@@ -1771,9 +1882,11 @@ index 044076a..ffe1172 100644
 +    zoom_step_left_ = kZoomStepSeconds;
 +    it->second.shown_zoom = target;
 +    it->second.view->set_zoom(target);
-+  }
-+}
-+
+   }
+ }
+ 
+-void ShellController::on_new_window(std::uint64_t /*id*/, const std::string& url) {
+-  open_tab(url.empty() ? std::string("about:blank") : url, true);
 +void ShellController::update_overlays(float dt_seconds) {
 +  // Dirty when a phase ends: the chrome fades out, then its area is released.
 +  const auto run = [&](float& left, float fade) {
@@ -1809,7 +1922,7 @@ index 044076a..ffe1172 100644
 +      active == 0 || unknown || total <= 0 ? -1 : static_cast<int>(received * 100 / total);
 +  if (active == 0 && downloads_active_ > 0) {
 +    if (failed) {
-+      show_toast(tr("تعذّر إكمال أحد التحميلات", "A download failed"));
++      show_toast(tr(Text::DownloadFailed));
 +    } else {
 +      ring_done_left_ = kRingDoneSeconds;
 +    }
@@ -1825,7 +1938,7 @@ index 044076a..ffe1172 100644
  }
  
  void ShellController::on_text_input_focused(std::uint64_t id, bool focused) {
-@@ -527,6 +808,11 @@ void ShellController::on_button(Button button, bool pressed) {
+@@ -527,6 +805,11 @@ void ShellController::on_button(Button button, bool pressed) {
        release_pointer_press();
        return;
      }
@@ -1837,7 +1950,7 @@ index 044076a..ffe1172 100644
      // On the page the pad's button is the mouse button: held, it drags.
      if (pressed && focus_ == Focus::Page && mapper_.map(button, true, mode()) == Action::Click) {
        press_at_pointer();
-@@ -574,7 +860,7 @@ void ShellController::on_mouse_move(float x, float y) {
+@@ -574,7 +857,7 @@ void ShellController::on_mouse_move(float x, float y) {
  
  void ShellController::on_touchpad(std::span<const core::TouchContact> contacts,
                                    std::uint64_t now_ms) {
@@ -1846,7 +1959,7 @@ index 044076a..ffe1172 100644
      touchpad_.reset();
      return;
    }
-@@ -584,6 +870,8 @@ void ShellController::on_touchpad(std::span<const core::TouchContact> contacts,
+@@ -584,6 +867,8 @@ void ShellController::on_touchpad(std::span<const core::TouchContact> contacts,
      const core::Vec2 p = pointer_.position();
      pointer_.set_position({p.x + out.pointer.x, p.y + out.pointer.y});
      pointer_moved_ = true;
@@ -1855,7 +1968,7 @@ index 044076a..ffe1172 100644
      if (pointer_hidden_by_mouse_) {
        pointer_hidden_by_mouse_ = false;
        mark_dirty();
-@@ -593,11 +881,20 @@ void ShellController::on_touchpad(std::span<const core::TouchContact> contacts,
+@@ -593,11 +878,20 @@ void ShellController::on_touchpad(std::span<const core::TouchContact> contacts,
    scroll_carry_.x += out.scroll.x;
    scroll_carry_.y += out.scroll.y;
    for (int i = 0; i < out.clicks; ++i) {
@@ -1877,7 +1990,7 @@ index 044076a..ffe1172 100644
    if (config_.text_input && text_request_) {
      config_.text_input->poll();
    }
-@@ -618,10 +915,12 @@ void ShellController::tick(float dt_seconds) {
+@@ -618,10 +912,12 @@ void ShellController::tick(float dt_seconds) {
      }
    }
  
@@ -1891,7 +2004,7 @@ index 044076a..ffe1172 100644
        if (pointer_hidden_by_mouse_) {
          pointer_hidden_by_mouse_ = false;
          mark_dirty();
-@@ -631,7 +930,7 @@ void ShellController::tick(float dt_seconds) {
+@@ -631,7 +927,7 @@ void ShellController::tick(float dt_seconds) {
      // its integer position changed: every move costs the WebProcess a hit
      // test, which starves page animations on the console. The chrome is not
      // re-rendered for it either (sync_chrome_pointer() below).
@@ -1900,7 +2013,7 @@ index 044076a..ffe1172 100644
        send_page_pointer_move();
      }
      const core::Vec2 s = core::PointerModel::scroll(sticks_[2], sticks_[3], dt_seconds);
-@@ -639,7 +938,7 @@ void ShellController::tick(float dt_seconds) {
+@@ -639,7 +935,7 @@ void ShellController::tick(float dt_seconds) {
      scroll_carry_.y += s.y;
      const int dx = static_cast<int>(scroll_carry_.x);
      const int dy = static_cast<int>(scroll_carry_.y);
@@ -1909,7 +2022,7 @@ index 044076a..ffe1172 100644
        scroll_carry_.x -= static_cast<float>(dx);
        scroll_carry_.y -= static_cast<float>(dy);
        scroll_active(dx, dy);
-@@ -654,6 +953,8 @@ void ShellController::tick(float dt_seconds) {
+@@ -654,6 +950,8 @@ void ShellController::tick(float dt_seconds) {
    pointer_moved_ = false;
  
    save_session_if_due(dt_seconds);
@@ -1918,7 +2031,7 @@ index 044076a..ffe1172 100644
  
    if (dirty_) {
      render_now();
-@@ -662,7 +963,11 @@ void ShellController::tick(float dt_seconds) {
+@@ -662,7 +960,11 @@ void ShellController::tick(float dt_seconds) {
  }
  
  bool ShellController::pointer_visible() const {
@@ -1931,7 +2044,7 @@ index 044076a..ffe1172 100644
      return false;
    }
    return fullscreen_.state() != core::FullscreenController::State::ElementFullscreen ||
-@@ -711,9 +1016,7 @@ void ShellController::sync_chrome_pointer() {
+@@ -711,9 +1013,7 @@ void ShellController::sync_chrome_pointer() {
    }
  }
  
@@ -1942,7 +2055,7 @@ index 044076a..ffe1172 100644
  
  core::Vec2 ShellController::to_view(core::Vec2 window_pos) const {
    return {window_pos.x, window_pos.y - static_cast<float>(content_top())};
-@@ -801,6 +1104,26 @@ void ShellController::run_action(Action action) {
+@@ -801,6 +1101,26 @@ void ShellController::run_action(Action action) {
  }
  
  void ShellController::run_page_action(Action action) {
@@ -1969,7 +2082,7 @@ index 044076a..ffe1172 100644
    auto* view = active_view();
    const int page = static_cast<int>(
        static_cast<float>(config_.height - content_top()) *
-@@ -812,6 +1135,8 @@ void ShellController::run_page_action(Action action) {
+@@ -812,6 +1132,8 @@ void ShellController::run_page_action(Action action) {
          exit_fullscreen();
        } else if (const auto* tab = tabs_.active(); tab && tab->can_go_back && view) {
          view->go_back();
@@ -1978,7 +2091,7 @@ index 044076a..ffe1172 100644
        }
        break;
      case Action::Forward:
-@@ -832,19 +1157,26 @@ void ShellController::run_page_action(Action action) {
+@@ -832,19 +1154,26 @@ void ShellController::run_page_action(Action action) {
      case Action::FocusAddressBar: request_text_entry(OskTarget::Address); break;
      case Action::OpenOsk: request_text_entry(OskTarget::Page); break;
      case Action::PrevTab:
@@ -2006,7 +2119,7 @@ index 044076a..ffe1172 100644
      case Action::ExitFullscreen: exit_fullscreen(); break;
      case Action::OpenMenu: open_menu(); break;
      case Action::ToggleBookmark: toggle_bookmark(); break;
-@@ -879,20 +1211,36 @@ void ShellController::run_chrome_action(Action action) {
+@@ -879,20 +1208,36 @@ void ShellController::run_chrome_action(Action action) {
  
  void ShellController::run_menu_action(Action action) {
    switch (action) {
@@ -2045,13 +2158,19 @@ index 044076a..ffe1172 100644
      case Action::ToggleChrome:
        if (menu_section_ != MenuSection::Main) {
          show_menu_section(MenuSection::Main);
-@@ -966,15 +1314,15 @@ void ShellController::request_text_entry(OskTarget target) {
+@@ -960,21 +1305,20 @@ void ShellController::request_text_entry(OskTarget target) {
+   if (text_request_) {
+     return;
+   }
+-  const bool ru = language() == core::Language::Ru;
+   TextInputRequest request;
+   bool replace = false;
    if (target == OskTarget::Address) {
      const auto* tab = tabs_.active();
      request.kind = TextInputKind::Url;
 -    request.title = ru ? "Адрес или поиск" : "Address or search";
 -    request.initial = tab ? tab->url : std::string();
-+    request.title = ru ? "Адрес или поиск" : tr("ابحث أو اكتب عنواناً", "Address or search");
++    request.title = tr(Text::Search);
 +    request.initial = tab && !is_internal_url(tab->url) ? tab->url : std::string();
    } else {
      // A known field value is pre-filled and replaced on commit; without one
@@ -2060,11 +2179,11 @@ index 044076a..ffe1172 100644
      request.kind = focused_field_ ? text_input_kind_from_type(focused_field_->type)
                                    : TextInputKind::Text;
 -    request.title = ru ? "Ввод текста" : "Enter text";
-+    request.title = ru ? "Ввод текста" : tr("إدخال نص", "Enter text");
++    request.title = tr(Text::EnterText);
      if (focused_field_ && focused_field_->value) {
        request.initial = *focused_field_->value;
        replace = true;
-@@ -1075,6 +1423,9 @@ void ShellController::commit_osk() {
+@@ -1075,6 +1419,9 @@ void ShellController::commit_osk() {
  
  void ShellController::open_menu() {
    menu_open_ = true;
@@ -2074,7 +2193,7 @@ index 044076a..ffe1172 100644
    set_focus(Focus::Menu);
    show_menu_section(MenuSection::Main);
  }
-@@ -1085,6 +1436,7 @@ void ShellController::close_menu() {
+@@ -1085,6 +1432,7 @@ void ShellController::close_menu() {
    }
    menu_open_ = false;
    menu_items_.clear();
@@ -2082,7 +2201,7 @@ index 044076a..ffe1172 100644
    if (focus_ == Focus::Menu) {
      set_focus(Focus::Page);
    }
-@@ -1104,57 +1456,45 @@ void ShellController::show_menu_section(MenuSection section) {
+@@ -1104,57 +1452,61 @@ void ShellController::show_menu_section(MenuSection section) {
    switch (section) {
      case MenuSection::Main: {
        const auto* tab = tabs_.active();
@@ -2115,7 +2234,33 @@ index 044076a..ffe1172 100644
 -            {"Ad blocker", "", [this] { show_menu_section(MenuSection::Adblock); }});
 -        menu_items_.push_back(
 -            {"SponsorBlock", "", [this] { show_menu_section(MenuSection::SponsorBlock); }});
--      }
++      const bool page = tab && !is_internal_url(tab->url);
++      const auto add = [this](const char* icon, std::string label, std::function<void()> run) {
++        menu_items_.push_back({std::move(label), "", std::move(run), icon});
++      };
++      add("search", tr(Text::Search),
++          [this] { request_text_entry(OskTarget::Address); });
++      add("home", tr(Text::Home), [this] {
++        close_menu();
++        go_home();
++      });
++      add("plus", tr(Text::NewTab), [this] {
++        close_menu();
++        open_tab(config_.home_url, true);
++      });
++      if (page) {
++        const bool saved = bookmarks_.contains(tab->url);
++        add(saved ? "star-on" : "star",
++            saved ? tr(Text::RemoveFavorite) : tr(Text::AddFavorite),
++            [this] {
++              toggle_bookmark();
++              rebuild_menu_keeping(menu_selected_);
++            });
++        add("reload", tr(Text::Reload), [this] {
++          close_menu();
++          if (auto* view = active_view()) view->reload();
++        });
+       }
 -      if (config_.on_natural_scroll_changed) {
 -        menu_items_.push_back(
 -            {std::string("Natural scrolling: ") + (touchpad_.natural_scroll() ? "On" : "Off"), "",
@@ -2125,49 +2270,38 @@ index 044076a..ffe1172 100644
 -               config_.on_natural_scroll_changed(v);
 -               rebuild_menu_keeping(menu_selected_);
 -             }});
-+      const bool page = tab && !is_internal_url(tab->url);
-+      const auto add = [this](const char* icon, std::string label, std::function<void()> run) {
-+        menu_items_.push_back({std::move(label), "", std::move(run), icon});
-+      };
-+      add("search", tr("بحث أو عنوان", "Search or address"),
-+          [this] { request_text_entry(OskTarget::Address); });
-+      add("home", tr("الرئيسية", "Home"), [this] {
-+        close_menu();
-+        go_home();
-+      });
-+      add("plus", tr("تبويب جديد", "New tab"), [this] {
-+        close_menu();
-+        open_tab(config_.home_url, true);
-+      });
-+      if (page) {
-+        const bool saved = bookmarks_.contains(tab->url);
-+        add(saved ? "star-on" : "star",
-+            saved ? tr("إزالة من المفضلة", "Remove favorite") : tr("إضافة للمفضلة", "Add favorite"),
-+            [this] {
-+              toggle_bookmark();
-+              rebuild_menu_keeping(menu_selected_);
-+            });
-+        add("reload", tr("تحديث الصفحة", "Reload"), [this] {
-+          close_menu();
-+          if (auto* view = active_view()) view->reload();
-+        });
-       }
--      if (!config_.diagnostics_url.empty()) {
--        menu_items_.push_back({"Diagnostics", "", [this] {
--                                 close_menu();
--                                 open_tab(config_.diagnostics_url, true);
--                               }});
-+      add("clock", tr("السجل", "History"), [this] { show_menu_section(MenuSection::History); });
++      add("clock", tr(Text::History), [this] { show_menu_section(MenuSection::History); });
 +      if (config_.addons_backend) {
 +        add("shield",
-+            std::string(tr("حجب الإعلانات: ", "Ad blocker: ")) +
-+                (addons_.adblock.enabled ? tr("مفعّل", "On") : tr("متوقف", "Off")),
++            std::string(tr(Text::AdBlocker)) + ": " +
++                (addons_.adblock.enabled ? tr(Text::On) : tr(Text::Off)),
 +            [this] {
 +              addons_.adblock.enabled = !addons_.adblock.enabled;
 +              apply_addons();
 +              persist_addons();
 +              rebuild_menu_keeping(menu_selected_);
 +            });
+       }
+-      if (!config_.diagnostics_url.empty()) {
+-        menu_items_.push_back({"Diagnostics", "", [this] {
+-                                 close_menu();
+-                                 open_tab(config_.diagnostics_url, true);
+-                               }});
++      add("language", std::string(tr(Text::LanguageMenu)) + ": " + language_name(config_.language),
++          [this] { show_menu_section(MenuSection::Language); });
++      break;
++    }
++    case MenuSection::Language: {
++      const auto choose = [this](std::string choice) {
++        return [this, choice = std::move(choice)] { set_language(choice); };
++      };
++      menu_items_.push_back({tr(Text::Automatic), "", choose("auto"),
++                             config_.language_auto ? "check" : "language"});
++      for (const auto& language : lumen::kLanguages) {
++        const bool chosen = !config_.language_auto && config_.language == language.code;
++        if (chosen) menu_selected_ = menu_items_.size();
++        menu_items_.push_back({language.name, "", choose(language.code),
++                               chosen ? "check" : "language"});
        }
 -      // No "Quit" item: the native title's programmatic exit does not return
 -      // to the home screen (black screen), so the user closes the app via the
@@ -2177,34 +2311,75 @@ index 044076a..ffe1172 100644
        break;
      }
      case MenuSection::Bookmarks:
-@@ -1162,7 +1502,7 @@ void ShellController::show_menu_section(MenuSection section) {
+@@ -1162,7 +1514,7 @@ void ShellController::show_menu_section(MenuSection section) {
          menu_items_.push_back({b.title.empty() ? b.url : b.title, b.url, load_url(b.url)});
        }
        if (menu_items_.empty()) {
 -        menu_items_.push_back({"No bookmarks yet", "", [] {}});
-+        menu_items_.push_back({tr("لا توجد مواقع محفوظة", "No favorites yet"), "", [] {}});
++        menu_items_.push_back({tr(Text::FavoritesEmpty), "", [] {}});
        }
        break;
      case MenuSection::History:
-@@ -1170,7 +1510,7 @@ void ShellController::show_menu_section(MenuSection section) {
+@@ -1170,7 +1522,7 @@ void ShellController::show_menu_section(MenuSection section) {
          menu_items_.push_back({h.title.empty() ? h.url : h.title, h.url, load_url(h.url)});
        }
        if (menu_items_.empty()) {
 -        menu_items_.push_back({"History is empty", "", [] {}});
-+        menu_items_.push_back({tr("السجل فارغ", "History is empty"), "", [] {}});
++        menu_items_.push_back({tr(Text::HistoryEmpty), "", [] {}});
        }
        break;
      case MenuSection::Adblock:
-@@ -1459,6 +1799,8 @@ void ShellController::on_chrome_event(const json& event) {
+@@ -1358,15 +1710,36 @@ void ShellController::dismiss_notice(bool proceed) {
+   mark_dirty();
+ }
+ 
++std::string ShellController::language_name(const std::string& code) const {
++  for (const auto& language : lumen::kLanguages) {
++    if (code == language.code) return language.name;
++  }
++  return code;
++}
++
++// choice: a code of lumen::kLanguages, or "auto" for the console's language.
++void ShellController::set_language(const std::string& choice) {
++  config_.language_auto = choice == "auto";
++  config_.language = config_.language_auto ? config_.system_language : choice;
++  if (config_.on_language_changed) {
++    config_.on_language_changed(choice);
++  }
++  downloads_key_.clear();
++  push_home();
++  show_menu_section(MenuSection::Main);
++}
++
+ void ShellController::toggle_bookmark() {
+   const auto* tab = tabs_.active();
+   if (!tab || is_internal_url(tab->url)) {
+     return;
+   }
+-  if (!bookmarks_.remove(tab->url)) {
++  const bool removed = bookmarks_.remove(tab->url);
++  if (!removed) {
+     bookmarks_.add(tab->url, tab->title, now());
+   }
+   session_.save_bookmarks(bookmarks_);
++  show_toast(tr(removed ? Text::FavoriteRemoved : Text::FavoriteAdded));
+   mark_dirty();
+ }
+ 
+@@ -1459,6 +1832,11 @@ void ShellController::on_chrome_event(const json& event) {
      if (osk_open_) commit_osk();
    } else if (type == "osk_cancel") {
      close_osk();
++  } else if (type == "favorite") {
++    toggle_bookmark();
++    if (menu_open_ && menu_section_ == MenuSection::Main) rebuild_menu_keeping(menu_selected_);
 +  } else if (type == "address_edit") {
 +    request_text_entry(OskTarget::Address);
    } else if (type == "address_focus") {
      if (focus_ == Focus::Page) set_focus(Focus::Chrome);
    } else if (type == "address_blur") {
-@@ -1478,13 +1820,22 @@ std::vector<ShellController::Rect> ShellController::chrome_rects() const {
+@@ -1478,13 +1856,22 @@ std::vector<ShellController::Rect> ShellController::chrome_rects() const {
    // chrome.css is laid out in rem, 16 px at 1920 wide.
    const float rem = static_cast<float>(config_.width) / 120.0f;
    std::vector<Rect> rects;
@@ -2230,7 +2405,7 @@ index 044076a..ffe1172 100644
    }
    if (osk_open_) {
      // .osk: at most 45vh tall plus a 3rem shadow above it.
-@@ -1515,12 +1866,20 @@ json ShellController::chrome_state() const {
+@@ -1515,12 +1902,24 @@ json ShellController::chrome_state() const {
  
    const auto* tab = tabs_.active();
    const bool editing_address = osk_open_ && osk_target_ == OskTarget::Address;
@@ -2242,7 +2417,11 @@ index 044076a..ffe1172 100644
                    {"loading", tab && tab->loading}};
 -  state["chrome_visible"] = fullscreen_.chrome_visible();
 +  state["chrome_visible"] = menu_open_;
++  const auto* page_tab = tabs_.active();
++  const bool can_save = page_tab && !is_internal_url(page_tab->url);
 +  state["lumen"] = {{"language", config_.language},
++                    {"can_save", can_save},
++                    {"saved", can_save && bookmarks_.contains(page_tab->url)},
 +                    {"theme", config_.lumen.theme},
 +                    {"peek", peek_left_ > kFadeSeconds},
 +                    {"toast", toast_left_ > kFadeSeconds ? toast_ : std::string()},
@@ -2253,7 +2432,7 @@ index 044076a..ffe1172 100644
    state["fullscreen_state"] = fullscreen_name(fullscreen_.state());
    const int top = content_top();
    state["content"] = {{"x", 0}, {"y", top}, {"width", config_.width},
-@@ -1570,6 +1929,7 @@ json ShellController::chrome_state() const {
+@@ -1570,10 +1969,12 @@ json ShellController::chrome_state() const {
    for (std::size_t i = 0; i < menu_items_.size(); ++i) {
      items.push_back({{"label", menu_items_[i].label},
                       {"url", menu_items_[i].url},
@@ -2261,6 +2440,11 @@ index 044076a..ffe1172 100644
                       {"selected", i == menu_selected_}});
    }
    const char* section = menu_section_ == MenuSection::Main        ? "main"
+                         : menu_section_ == MenuSection::Bookmarks ? "bookmarks"
++                        : menu_section_ == MenuSection::Language  ? "language"
+                         : menu_section_ == MenuSection::Adblock   ? "adblock"
+                         : menu_section_ == MenuSection::SponsorBlock ? "sponsorblock"
+                                                                   : "history";
 diff --git a/tests/core/test_gamepad_mapper.cpp b/tests/core/test_gamepad_mapper.cpp
 index 799dd35..cf0cf0c 100644
 --- a/tests/core/test_gamepad_mapper.cpp

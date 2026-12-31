@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Lumen's own code. scripts/prepare.sh copies this folder into the engine tree
 # as src/lumen, and patches/ adds it to the engine's build.
-add_library(lumen_core STATIC config.cpp policy.cpp)
+add_library(lumen_core STATIC config.cpp policy.cpp strings.cpp)
 add_library(lumen::core ALIAS lumen_core)
 target_include_directories(lumen_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_include_directories(lumen_core SYSTEM PUBLIC "${PROSPEROWEB_THIRD_PARTY_DIR}")

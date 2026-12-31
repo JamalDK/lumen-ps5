@@ -4,9 +4,9 @@
 html, body { background: transparent; }
 
 .glass {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02)), rgba(var(--bg), 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 0 0.3rem rgba(0, 0, 0, 0.18);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06)), rgba(var(--bg), 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 0 0.3rem rgba(var(--bg), 0.22);
 }
 
 /* ---- Panel: address, tabs, side menu ---- */
@@ -26,9 +26,13 @@ html, body { background: transparent; }
   border-radius: 2rem;
   font-size: 1.5rem;
 }
-.address .icon { color: rgb(var(--accent)); display: flex; }
+.address .icon { color: rgb(var(--accent2)); display: flex; }
 #address-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #address-text.empty { color: rgb(var(--dim)); }
+.favorite { display: flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; margin-inline-end: -1.1rem; border-radius: 50%; background: rgba(255, 255, 255, 0.14); }
+.favorite .icon { color: #fff; }
+.favorite.saved { background: #fff; }
+.favorite.saved .icon { color: rgb(var(--accent)); }
 
 .tabs { top: 6.5rem; left: 50%; width: 72rem; margin-left: -36rem; display: flex; gap: 0.75rem; justify-content: center; }
 .peek .tabs { top: 1.5rem; }
@@ -46,7 +50,7 @@ html, body { background: transparent; }
   text-overflow: ellipsis;
   color: rgb(var(--dim));
 }
-.tab.active { color: rgb(var(--text)); border-color: rgba(var(--accent), 0.8); box-shadow: 0 0 0 0.2rem rgba(var(--accent), 0.25); }
+.tab.active { color: rgb(var(--bg)); background: #fff; font-weight: 700; }
 
 .menu {
   top: 10.5rem;
@@ -62,16 +66,17 @@ html, body { background: transparent; }
 .menu h2 { margin: 0; padding: 0.75rem 1.25rem; font-size: 1.25rem; font-weight: 400; color: rgb(var(--dim)); }
 .menu ol { list-style: none; margin: 0; padding: 0; overflow-y: auto; }
 .menu li { display: flex; align-items: center; gap: 1.25rem; min-height: 4.25rem; padding: 0.5rem 1.25rem; border-radius: 1.2rem; font-size: 1.45rem; }
-.menu li .icon { color: rgb(var(--accent)); }
+.menu li .icon { color: rgb(var(--accent2)); }
 .menu li .text { min-width: 0; flex: 1; }
 .menu li .text > * { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .menu li .url { font-size: 1.05rem; color: rgb(var(--dim)); direction: ltr; text-align: start; }
-.menu li.selected { background: var(--blend); color: rgb(var(--bg)); font-weight: 700; }
-.menu li.selected .icon, .menu li.selected .url { color: inherit; }
+.menu li.selected { background: #fff; color: rgb(var(--bg)); font-weight: 700; }
+.menu li.selected .icon { color: rgb(var(--accent)); }
+.menu li.selected .url { color: inherit; }
 
 /* ---- Small overlays ---- */
 .loading { position: fixed; inset: 0 0 auto 0; height: 0.25rem; overflow: hidden; }
-.loading i { position: absolute; inset: 0; width: 35%; background: linear-gradient(90deg, transparent, rgb(var(--accent)), rgb(var(--accent2)), transparent); animation: slide 1.6s steps(16) infinite; }
+.loading i { position: absolute; inset: 0; width: 35%; background: linear-gradient(90deg, transparent, rgb(var(--accent)), #fff, transparent); animation: slide 1.6s steps(16) infinite; }
 @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(386%); } }
 
 .toast {
@@ -96,7 +101,7 @@ html, body { background: transparent; }
 .ring circle { fill: none; stroke-width: 3; }
 .ring .track { stroke: rgba(255, 255, 255, 0.12); }
 .ring .arc { stroke: url(#blend); stroke-linecap: round; stroke-dasharray: 0 100; }
-.ring .s1 { stop-color: rgb(var(--accent)); }
+.ring .s1 { stop-color: #fff; }
 .ring .s2 { stop-color: rgb(var(--accent2)); }
 .ring.unknown > svg { animation: spin 1.2s steps(12) infinite; }
 @keyframes spin { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
@@ -110,7 +115,7 @@ html, body { background: transparent; }
 .notice p { margin: 0 0 2rem; font-size: 1.45rem; line-height: 1.7; color: rgb(var(--dim)); white-space: pre-line; overflow-wrap: anywhere; }
 .notice-buttons { display: flex; gap: 1rem; }
 .btn { height: 3.75rem; padding: 0 2.25rem; border-radius: 1.875rem; font-size: 1.45rem; background: rgba(255, 255, 255, 0.09); }
-.btn.primary { background: var(--blend); color: rgb(var(--bg)); font-weight: 700; }
+.btn.primary { background: #fff; color: rgb(var(--bg)); font-weight: 700; }
 
 /* ---- Fallback keyboard: at most 45vh, see chrome_rects() ---- */
 .osk { position: fixed; inset: auto 0 0 0; max-height: 45vh; padding: 1.25rem 15rem 1.5rem; background: rgba(var(--bg), 0.97); border-top: 1px solid rgba(255, 255, 255, 0.12); }
@@ -121,10 +126,10 @@ html, body { background: transparent; }
 .osk-key { flex: 1 1 0; height: 3.25rem; border-radius: 0.9rem; background: rgba(255, 255, 255, 0.08); font-size: 1.5rem; text-align: center; }
 .osk-key.special { color: rgb(var(--dim)); font-size: 1.2rem; }
 .osk-key.shift-on { color: rgb(var(--accent)); }
-.osk-key.focused { background: var(--blend); color: rgb(var(--bg)); }
+.osk-key.focused { background: #fff; color: rgb(var(--bg)); }
 
 /* ---- Pointer (desktop preview only; the PS5 compositor draws its own) ---- */
 .pointer { position: fixed; left: 0; top: 0; width: 2.25rem; height: 2.25rem; margin: -1.125rem 0 0 -1.125rem; border-radius: 50%; border: 0.1875rem solid #fff; background: rgba(var(--accent), 0.28); box-shadow: 0 0 1rem rgba(var(--accent), 0.8); pointer-events: none; }
 .pointer::after { content: ""; position: absolute; inset: 50%; margin: -0.1875rem; border: 0.1875rem solid #fff; border-radius: 50%; }
 
-.no-glow .tab.active, .no-glow .menu li.selected, .no-glow .osk-key.focused, .no-glow .ring { box-shadow: none; }
+.no-glow .glass { box-shadow: none; }

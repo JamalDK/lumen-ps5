@@ -1,16 +1,17 @@
 {
-  "language": "ar",
+  "version": 2,
+  "language": "auto",
   "width": 1920,
   "height": 1080,
   "page_zoom": 1.25,
 
   "theme": {
-    "background": "#0B0F19",
-    "accent": "#38BDF8",
-    "accent2": "#10B981",
-    "text": "#F1F5F9",
-    "text_dim": "#94A3B8",
-    "glass_opacity": 0.07,
+    "background": "#2A1065",
+    "accent": "#8B5CF6",
+    "accent2": "#C4B5FD",
+    "text": "#FFFFFF",
+    "text_dim": "#DDD3FA",
+    "glass_opacity": 0.13,
     "glow": true,
     "animations": true
   },
@@ -18,10 +19,10 @@
   "search_url": "https://duckduckgo.com/?q={}",
 
   "shortcuts": [
-    { "title": "يوتيوب",       "subtitle": "بدون إعلانات",        "icon": "play",     "url": "https://www.youtube.com/", "zoom": 1.5 },
-    { "title": "تحميلات",      "subtitle": "الملفات المحفوظة",    "icon": "download", "url": "lumen:downloads" },
-    { "title": "المفضلة",      "subtitle": "المواقع المحفوظة",    "icon": "star",     "url": "lumen:favorites" },
-    { "title": "موقع مخصص",    "subtitle": "عدّله من config.json", "icon": "globe",    "url": "https://www.wikipedia.org/" }
+    { "id": "youtube",   "icon": "play",     "url": "lumen:youtube", "zoom": 1.5 },
+    { "id": "search",    "icon": "search",   "url": "lumen:search" },
+    { "id": "favorites", "icon": "star",     "url": "lumen:favorites" },
+    { "id": "downloads", "icon": "download", "url": "lumen:downloads" }
   ],
 
   "adblock": {
@@ -40,6 +41,7 @@
   },
 
   "youtube": {
+    "light": true,
     "auto_fullscreen": true,
     "skip_sponsors": true
   },

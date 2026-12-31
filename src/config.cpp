@@ -3,6 +3,8 @@
 
 #include <algorithm>
 
+#include "lumen/strings.h"
+
 namespace lumen {
 namespace {
 
@@ -48,7 +50,8 @@ Config Config::from_json(const json& root) {
   if (!root.is_object()) return c;
 
   read(root, "language", c.language);
-  if (c.language != "en") c.language = "ar";
+  c.language = known_language(c.language);
+  if (c.language.empty()) c.language = "auto";
   c.theme = child(root, "theme");
   read(root, "search_url", c.search_url);
   if (const auto it = root.find("page_zoom"); it != root.end() && it->is_number()) {
@@ -57,8 +60,9 @@ Config Config::from_json(const json& root) {
 
   if (const auto it = root.find("shortcuts"); it != root.end() && it->is_array()) {
     for (const auto& entry : *it) {
-      if (!entry.is_object() || c.shortcuts.size() == 4) continue;
+      if (!entry.is_object() || c.shortcuts.size() == kMaxShortcuts) continue;
       Shortcut s;
+      read(entry, "id", s.id);
       read(entry, "title", s.title);
       read(entry, "subtitle", s.subtitle);
       read(entry, "icon", s.icon);
@@ -82,6 +86,12 @@ Config Config::from_json(const json& root) {
   read(ads, "allow_sites", c.allow_sites);
 
   read(child(root, "performance"), "light_pages", c.light_pages);
+  read(child(root, "youtube"), "light", c.youtube_light);
+  for (auto& s : c.shortcuts) {
+    if (s.url == "lumen:youtube") {
+      s.url = c.youtube_light ? "https://www.youtube.com/robots.txt" : "https://www.youtube.com/";
+    }
+  }
   read(child(root, "youtube"), "auto_fullscreen", c.youtube_auto_fullscreen);
   read(child(root, "youtube"), "skip_sponsors", c.youtube_skip_sponsors);
 
@@ -124,8 +134,38 @@ std::string Config::page_script_config() const {
   const json data = {{"removeFloating", remove_floating},
                      {"lightPages", light_pages},
                      {"allowSites", allow_sites},
+                     {"youtubeLight", youtube_light},
                      {"youtubeAutoFullscreen", youtube_auto_fullscreen}};
   return "window.__LUMEN=" + data.dump(-1, ' ', true, json::error_handler_t::replace) + ";\n";
+}
+
+std::string Config::search_home() const {
+  const auto scheme = search_url.find("://");
+  if (scheme == std::string::npos) return search_url;
+  return search_url.substr(0, search_url.find_first_of("/?#", scheme + 3)) + "/";
+}
+
+nlohmann::ordered_json upgrade_config(const nlohmann::ordered_json& user,
+                                      const nlohmann::ordered_json& packaged) {
+  if (!user.is_object() || !packaged.is_object()) return nullptr;
+  const auto version = user.find("version");
+  if (version != user.end() && version->is_number_integer() &&
+      version->get<int>() >= kConfigVersion) {
+    return nullptr;
+  }
+  nlohmann::ordered_json out = packaged;
+  for (const char* key : {"addons", "natural_scroll", "env", "width", "height", "downloads",
+                          "home_url", "user_agent", "search_url"}) {
+    if (const auto it = user.find(key); it != user.end()) out[key] = *it;
+  }
+  // The lists the user may have extended; the switches come from the package.
+  if (const auto it = user.find("adblock"); it != user.end() && it->is_object()) {
+    for (const char* key : {"enabled", "lists", "popup_allow", "block_domains", "hide_selectors",
+                            "allow_sites"}) {
+      if (const auto value = it->find(key); value != it->end()) out["adblock"][key] = *value;
+    }
+  }
+  return out;
 }
 
 std::string join_rule_arrays(const std::string& first, const std::string& second) {

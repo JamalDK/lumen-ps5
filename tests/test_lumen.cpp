@@ -8,6 +8,7 @@
 #include <thread>
 
 #include "lumen/config.h"
+#include "lumen/strings.h"
 #include "lumen/downloads.h"
 #include "lumen/policy.h"
 
@@ -24,11 +25,50 @@ TEST_CASE("config: defaults survive broken input") {
   }
 }
 
-TEST_CASE("config: at most four shortcuts, zoom clamped, trailing slash dropped") {
+TEST_CASE("config: the YouTube card opens the light page unless it is turned off") {
+  json doc = {{"shortcuts", {{{"id", "youtube"}, {"url", "lumen:youtube"}}}}};
+  CHECK(Config::from_json(doc).shortcuts[0].url == "https://www.youtube.com/robots.txt");
+  doc["youtube"] = {{"light", false}};
+  CHECK(Config::from_json(doc).shortcuts[0].url == "https://www.youtube.com/");
+}
+
+TEST_CASE("languages: tags, console values, every text in every language") {
+  CHECK(known_language("fr-BE") == "fr");
+  CHECK(known_language("nl_BE.UTF-8") == "nl");
+  CHECK(known_language("de").empty());
+  CHECK(language_from_system(6) == "nl");
+  CHECK(language_from_system(21) == "ar");
+  CHECK(language_from_system(999) == "en");
+  for (const auto& language : kLanguages) {
+    for (int id = 0; id < static_cast<int>(Text::kCount); ++id) {
+      const char* value = text(language.code, static_cast<Text>(id));
+      CHECK(value != nullptr);
+      CHECK(value[0] != 0);
+    }
+  }
+}
+
+TEST_CASE("config: an old file is upgraded once and keeps the user's blocking and downloads") {
+  using ojson = nlohmann::ordered_json;
+  const ojson packaged = {{"version", kConfigVersion}, {"language", "auto"}, {"theme", {{"accent", "#8B5CF6"}}},
+                          {"adblock", {{"lists", "mini"}, {"block_popups", true}}}};
+  const ojson old = {{"language", "ar"}, {"theme", {{"accent", "#38BDF8"}}},
+                     {"adblock", {{"lists", "full"}}}, {"downloads", {{"directory", "/mnt/usb0"}}}};
+  const auto next = upgrade_config(old, packaged);
+  CHECK(next["language"] == "auto");
+  CHECK(next["theme"]["accent"] == "#8B5CF6");
+  CHECK(next["adblock"]["lists"] == "full");
+  CHECK(next["adblock"]["block_popups"] == true);
+  CHECK(next["downloads"]["directory"] == "/mnt/usb0");
+  CHECK(upgrade_config(next, packaged).is_null());
+  CHECK(upgrade_config(old, nullptr).is_null());
+}
+
+TEST_CASE("config: at most six shortcuts, zoom clamped, trailing slash dropped") {
   json doc = {{"shortcuts", json::array()}, {"downloads", {{"directory", "/data/dl//"}, {"extensions", {"ZIP"}}}}};
-  for (int i = 0; i < 6; ++i) doc["shortcuts"].push_back({{"url", "https://a"}, {"zoom", 99}});
+  for (int i = 0; i < 9; ++i) doc["shortcuts"].push_back({{"url", "https://a"}, {"zoom", 99}});
   const Config c = Config::from_json(doc);
-  CHECK(c.shortcuts.size() == 4);
+  CHECK(c.shortcuts.size() == Config::kMaxShortcuts);
   CHECK(c.shortcuts[0].zoom == 3.0f);
   CHECK(c.downloads_dir == "/data/dl");
   CHECK(c.download_extensions == std::vector<std::string>{"zip"});

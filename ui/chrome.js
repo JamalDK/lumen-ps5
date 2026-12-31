@@ -6,15 +6,11 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var icon = window.lumenShared.icon;
-  var TEXT = {
-    ar: { search: 'ابحث أو اكتب عنواناً', home: 'الرئيسية', newTab: 'تبويب', history: 'السجل', ok: 'متابعة', cancel: 'إلغاء' },
-    en: { search: 'Search or type an address', home: 'Home', newTab: 'Tab', history: 'History', ok: 'OK', cancel: 'Cancel' }
-  };
-  var language = 'ar';
+  var language = 'en';
   var panelOpen = false;
   var cache = {};
 
-  function t(key) { return (TEXT[language] || TEXT.ar)[key]; }
+  function t(key) { return window.lumenShared.text(language, key); }
 
   function send(event) {
     try { window.webkit.messageHandlers.chrome.postMessage(event); } catch (e) {}
@@ -48,6 +44,13 @@
       $('address-text').textContent = text || t('search');
       $('address-text').className = text ? 'ltr' : 'empty';
     }
+    if (changed('favorite', [!!lumen.can_save, !!lumen.saved])) {
+      var star = $('favorite');
+      star.hidden = !lumen.can_save;
+      star.className = 'favorite' + (lumen.saved ? ' saved' : '');
+      star.textContent = '';
+      star.appendChild(icon(lumen.saved ? 'star-on' : 'star'));
+    }
     // While closing, the old tabs and items stay to slide out.
     if ((panelOpen || lumen.peek) && changed('tabs', [state.tabs, language])) {
       var box = $('tabs');
@@ -68,7 +71,7 @@
     var list = $('menu-items');
     if (changed('menu', [menu.section, language, items.map(function (i) { return [i.label, i.url, i.icon]; })])) {
       $('menu-title').hidden = menu.section === 'main';
-      $('menu-title').textContent = t('history');
+      $('menu-title').textContent = t(menu.section === 'language' ? 'language' : 'history');
       list.textContent = '';
       items.forEach(function (item, index) {
         var li = el('li');
@@ -169,7 +172,7 @@
 
   function render(state) {
     var lumen = state.lumen || {};
-    language = lumen.language === 'en' ? 'en' : 'ar';
+    language = lumen.language || 'en';
     window.lumenShared.theme(lumen.theme, language);
     renderPanel(state);
     renderMenu(state);
@@ -189,6 +192,10 @@
 
   $('address-icon').appendChild(icon('search'));
   $('address').addEventListener('click', function () { send({ type: 'address_edit' }); });
+  $('favorite').addEventListener('click', function (e) {
+    e.stopPropagation();  // not the address behind it
+    send({ type: 'favorite' });
+  });
   $('notice-ok').addEventListener('click', function () { send({ type: 'notice_dismiss', proceed: true }); });
   $('notice-cancel').addEventListener('click', function () { send({ type: 'notice_dismiss', proceed: false }); });
 

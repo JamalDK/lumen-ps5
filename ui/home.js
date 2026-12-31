@@ -7,20 +7,12 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var icon = window.lumenShared.icon;
-  var TEXT = {
-    ar: { search: 'ابحث أو اكتب عنواناً', downloads: 'التحميلات', favorites: 'المفضلة', clear: 'مسح المنتهية',
-          noDownloads: 'لا توجد تحميلات بعد. انقر أي رابط ملف ليُحفظ في ', noFavorites: 'لا توجد مواقع بعد. افتح موقعاً ثم △ ← إضافة للمفضلة',
-          queued: 'في الانتظار', running: 'جارٍ التحميل', done: 'اكتمل', failed: 'تعذّر التحميل', cancelled: 'أُلغي', cancel: '✕ للإلغاء' },
-    en: { search: 'Search or type an address', downloads: 'Downloads', favorites: 'Favorites', clear: 'Clear finished',
-          noDownloads: 'No downloads yet. Click any file link to save it to ', noFavorites: 'No sites yet. Open a site, then △ → Add favorite',
-          queued: 'Waiting', running: 'Downloading', done: 'Done', failed: 'Failed', cancelled: 'Cancelled', cancel: '✕ to cancel' }
-  };
   var data = { shortcuts: [], favorites: [], downloads: [] };
   var view = 'home';
   var focused = null;
   var keys = {};
 
-  function t(key) { return (TEXT[data.language] || TEXT.ar)[key]; }
+  function t(key) { return window.lumenShared.text(data.language, key); }
 
   function send(message) {
     message.type = 'lumen';
@@ -67,7 +59,7 @@
       var dy = (r.top + r.bottom - from.top - from.bottom) / 2;
       var along = (horizontal ? dx : dy) * sign;
       var across = Math.abs(horizontal ? dy : dx);
-      if (along < 8 || (horizontal && across > from.height)) return;
+      if (along < 8 || (horizontal && (r.bottom <= from.top || r.top >= from.bottom))) return;  // left and right stay in the row
       var score = along + across * 0.4;
       if (score < bestScore) { bestScore = score; best = n; }
     });
@@ -97,7 +89,8 @@
   function open(item) {
     if (item.url === 'lumen:downloads') show('downloads');
     else if (item.url === 'lumen:favorites') show('favorites');
-    else send({ action: 'open', url: item.url, zoom: item.zoom || 0 });
+    else if (item.url === 'lumen:search') send({ action: 'open_search' });
+    else send({ action: 'open', url: item.url + (item.id === 'youtube' && item.url.indexOf('?') < 0 ? '?hl=' + data.language : ''), zoom: item.zoom || 0 });
   }
 
   function changed(name, value) {
@@ -124,10 +117,17 @@
     data.shortcuts.forEach(function (s) {
       var card = el('button', 'card');
       card.appendChild(icon(s.icon));
-      card.appendChild(el('span', 'title', s.title));
-      card.appendChild(el('span', 'subtitle', s.subtitle));
+      card.appendChild(el('span', 'title', s.title || t('card.' + s.id)));
+      card.appendChild(el('span', 'subtitle', s.subtitle || t('card.' + s.id + '.note')));
       cards.appendChild(bind(card, function () { open(s); }));
     });
+    var hint = $('hint');
+    hint.textContent = '';
+    [['✕', 'open'], ['△', 'menu']].forEach(function (h) {
+      hint.appendChild(el('kbd', '', h[0]));
+      hint.appendChild(el('span', '', t(h[1])));
+    });
+    if (!document.body.contains(focused)) setFocus(search);
   }
 
   function renderFavorites() {
@@ -157,7 +157,7 @@
     var text = t(d.state);
     if (d.state === 'running') {
       text += (d.percent >= 0 ? ' ' + d.percent + '%' : '') + ' · ' + size(d.received) +
-        (d.total > 0 ? ' / ' + size(d.total) : '') + ' · ' + t('cancel');
+        (d.total > 0 ? ' / ' + size(d.total) : '') + ' · ' + t('stop');
     } else if (d.state === 'done') {
       text += ' · ' + size(d.received);
     }
@@ -198,7 +198,7 @@
   function update() {
     renderHome();
     if (view === 'home') return;
-    $('list-title').textContent = t(view);
+    $('list-title').textContent = t('card.' + view);
     var index = Array.prototype.indexOf.call(focusables(), focused);
     if (view === 'favorites') renderFavorites();
     else renderDownloads();
